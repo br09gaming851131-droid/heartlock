@@ -18,7 +18,7 @@ const pool = dbUrl
   : null;
 
 app.set("trust proxy", 1);
-app.use(express.json({ limit: "4mb" }));
+app.use(express.json({ limit: "6mb" }));
 app.use((req, res, next) => {
   if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
   next();
@@ -87,6 +87,10 @@ const safeEq = (a, b, enc = "utf8") => {
   return ba.length > 0 && ba.length === bb.length && crypto.timingSafeEqual(ba, bb);
 };
 
+function cleanImg(raw, maxLen = 280000) {
+  return typeof raw === "string" && raw.startsWith("data:image/") && raw.length <= maxLen ? raw : "";
+}
+
 function cleanQuestions(raw) {
   if (!Array.isArray(raw)) return [];
   return raw.slice(0, 10).map((q, i) => ({
@@ -97,12 +101,19 @@ function cleanQuestions(raw) {
   })).filter((q) => q.text.length > 0);
 }
 
+const ALLOWED_THEMES = new Set(["sunset", "proposal", "night"]);
+
 app.get("/health", (req, res) => res.json({ ok: true }));
 
 app.post("/api/proposals", wrap(async (req, res) => {
   const senderName = String(req.body?.senderName || "").trim().slice(0, 50);
   const crushName = String(req.body?.crushName || "").trim().slice(0, 50);
   const finalNote = String(req.body?.finalNote || "").trim().slice(0, 1000);
+  const theme = ALLOWED_THEMES.has(req.body?.theme) ? req.body.theme : "sunset";
+  const boyPhoto = cleanImg(req.body?.boyPhoto);
+  const girlPhoto = cleanImg(req.body?.girlPhoto);
+  const bgPhoto = cleanImg(req.body?.bgPhoto, 380000);
+  const memoryPhoto = cleanImg(req.body?.memoryPhoto, 380000);
   const questions = cleanQuestions(req.body?.questions);
   if (!questions.length) return res.status(400).json({ error: "Add at least 1 question." });
 
@@ -112,7 +123,9 @@ app.post("/api/proposals", wrap(async (req, res) => {
   const salt = crypto.randomBytes(16).toString("hex");
 
   await insertProposal(id, {
-    id, senderToken, senderName, crushName, questions, finalNote,
+    id, senderToken, senderName, crushName, theme,
+    boyPhoto, girlPhoto, bgPhoto, memoryPhoto,
+    questions, finalNote,
     otpHash: hashOtp(otp, salt), otpSalt: salt, otpPlain: otp,
     locked: false, burned: false, attempts: 0, maxAttempts: 5,
     openCount: 0, answerToken: "", answerTokenExpires: 0,
@@ -165,6 +178,7 @@ app.delete("/api/proposals/:id", wrap(async (req, res) => {
     if (!row || !safeEq(row.senderToken, token)) return { code: 401, body: { error: "Unauthorized." } };
     row.burned = true; row.locked = true; row.otpPlain = ""; row.otpHash = "";
     row.questions = []; row.finalNote = ""; row.answers = []; row.answerToken = "";
+    row.boyPhoto = ""; row.girlPhoto = ""; row.bgPhoto = ""; row.memoryPhoto = "";
     await save(row);
     return { code: 200, body: { burned: true } };
   });
@@ -208,7 +222,14 @@ app.post("/api/proposals/:id/unlock", wrap(async (req, res) => {
     await save(row);
     return {
       code: 200,
-      body: { unlocked: true, answerToken, senderName: row.senderName, crushName: row.crushName, questions: row.questions, finalNote: row.finalNote }
+      body: {
+        unlocked: true, answerToken,
+        senderName: row.senderName, crushName: row.crushName,
+        theme: row.theme || "sunset",
+        boyPhoto: row.boyPhoto || "", girlPhoto: row.girlPhoto || "",
+        bgPhoto: row.bgPhoto || "", memoryPhoto: row.memoryPhoto || "",
+        questions: row.questions, finalNote: row.finalNote
+      }
     };
   });
   res.status(r.code).json(r.body);

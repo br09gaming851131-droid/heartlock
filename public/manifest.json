@@ -1,0 +1,16 @@
+{
+  "name": "HeartLock — Animated Proposal",
+  "short_name": "HeartLock",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#110915",
+  "theme_color": "#ff4d8d",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

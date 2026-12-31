@@ -3,121 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ff4d8d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icon.svg" />
   <title>HeartLock — Animated Proposal</title>
   <style>
-    :root { --bg:#110915; --card:#211329; --border:#4b2d5e; --text:#fff7fb; --muted:#cbb1db; --pink:#ff4d8d; --ok:#34d399; --warn:#fbbf24; --danger:#fb7185; }
+    :root { --bg:#120916; --card:rgba(33,19,41,.95); --border:#4e2e63; --text:#fff7fb; --muted:#cbb1db; --pink:#ff4d8d; --ok:#34d399; --warn:#fbbf24; --danger:#fb7185; }
     * { box-sizing:border-box; }
-    body { margin:0; min-height:100vh; font-family:system-ui,sans-serif; color:var(--text); background:radial-gradient(circle at 20% 15%,rgba(255,77,141,.22),transparent 45%),var(--bg); display:grid; place-items:center; padding:14px 10px; }
-    .app { width:min(480px,100%); background:var(--card); border:1px solid var(--border); border-radius:20px; padding:18px; box-shadow:0 20px 50px rgba(0,0,0,.5); }
+    body { margin:0; min-height:100vh; font-family:system-ui,-apple-system,sans-serif; color:var(--text); background:radial-gradient(circle at 20% 15%,rgba(255,77,141,.22),transparent 45%),radial-gradient(circle at 80% 85%,rgba(251,146,60,.14),transparent 45%),var(--bg); display:grid; place-items:center; padding:14px 10px; overflow-x:hidden; }
+    #fxCanvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:99; }
+    .petal { position:fixed; top:-30px; pointer-events:none; z-index:98; font-size:18px; animation:petalFall linear forwards; }
+    @keyframes petalFall { to { transform:translateY(108vh) rotate(360deg); opacity:0; } }
+    .app { width:min(490px,100%); background:var(--card); border:1px solid var(--border); border-radius:22px; padding:18px; box-shadow:0 24px 60px rgba(0,0,0,.55); position:relative; z-index:2; }
     .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; }
     .brand { font-weight:800; font-size:.85rem; letter-spacing:.08em; color:#ff85b3; }
-    .top-right { display:flex; align-items:center; gap:6px; }
+    .top-r { display:flex; align-items:center; gap:6px; }
     .pill { font-size:.72rem; font-weight:700; padding:4px 9px; border-radius:999px; background:rgba(255,77,141,.16); color:#ff9ec0; border:1px solid rgba(255,77,141,.35); }
     .pill.ok { color:var(--ok); background:rgba(52,211,153,.15); border-color:rgba(52,211,153,.35); }
     .pill.warn { color:var(--warn); background:rgba(251,191,36,.15); border-color:rgba(251,191,36,.35); }
     .pill.danger { color:var(--danger); background:rgba(251,113,133,.15); border-color:rgba(251,113,133,.35); }
-    .sound-btn { width:auto; margin:0; padding:4px 9px; font-size:.72rem; border-radius:999px; background:#332042; border:1px solid #57376e; color:#ffd6e7; }
+    .s-btn { width:auto; margin:0; padding:4px 9px; font-size:.72rem; border-radius:999px; background:#332042; border:1px solid #57376e; color:#ffd6e7; }
     h2 { margin:0 0 6px; font-size:1.25rem; }
     .sub { margin:0 0 12px; color:var(--muted); font-size:.86rem; line-height:1.4; }
-    label { display:block; font-size:.8rem; color:var(--muted); margin:10px 0 5px; }
-    input[type="text"],textarea { width:100%; padding:11px 12px; border-radius:11px; border:1px solid #57376e; background:#140b1a; color:var(--text); font-size:.95rem; font-family:inherit; outline:none; }
-    textarea { min-height:70px; resize:vertical; }
-    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
-    button { width:100%; padding:11px 14px; border-radius:11px; border:none; background:var(--pink); color:#fff; font-size:.95rem; font-weight:700; cursor:pointer; margin-top:10px; }
+    label { display:block; font-size:.78rem; color:var(--muted); margin:10px 0 4px; }
+    input[type="text"],textarea,select { width:100%; padding:10px 12px; border-radius:11px; border:1px solid #57376e; background:#140b1a; color:var(--text); font-size:.92rem; font-family:inherit; outline:none; }
+    textarea { min-height:68px; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    button { width:100%; padding:11px 13px; border-radius:11px; border:none; background:var(--pink); color:#fff; font-size:.93rem; font-weight:700; cursor:pointer; margin-top:10px; }
     button:disabled { opacity:.5; }
     button.sec { background:#332042; border:1px solid #533669; }
+    button.wa { background:#15803d; }
     button.del { background:rgba(251,113,133,.15); border:1px solid rgba(251,113,133,.4); color:#fda4af; }
+    .box { background:#160c1e; border:1px solid #452b57; border-radius:12px; padding:10px; margin-top:10px; }
     .q-item { background:#170d1f; border:1px solid #452b57; border-radius:11px; padding:9px; margin-top:8px; }
     .q-top { display:flex; gap:8px; }
     .q-rem { width:auto; margin:0; padding:8px 10px; font-size:.78rem; background:#3a1f33; color:#fda4af; }
     .q-chk { display:flex; align-items:center; gap:7px; font-size:.78rem; color:#f3b8d0; margin-top:7px; }
     .q-chk input { width:auto; }
-    .rec-row { display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap; }
-    .rec-btn { width:auto; margin:0; padding:5px 10px; font-size:.75rem; border-radius:8px; background:#2e1c3d; border:1px solid #6b438a; color:#f5d0fe; }
-    .rec-btn.recording { background:#be123c; border-color:#fb7185; color:#fff; animation:pulseRec .8s infinite; }
-    @keyframes pulseRec { 50% { opacity:.65; } }
+    .rec-row { display:flex; align-items:center; gap:6px; margin-top:7px; flex-wrap:wrap; }
+    .rec-btn { width:auto; margin:0; padding:5px 9px; font-size:.74rem; border-radius:8px; background:#2e1c3d; border:1px solid #6b438a; color:#f5d0fe; }
+    .rec-btn.recording { background:#be123c; border-color:#fb7185; color:#fff; }
+    .up-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px; }
+    .up-card { background:#140b1a; border:1px dashed #623e7d; border-radius:10px; padding:8px; text-align:center; font-size:.76rem; color:var(--muted); cursor:pointer; }
+    .up-card img { width:42px; height:42px; border-radius:8px; object-fit:cover; display:block; margin:4px auto 0; }
     .otp-box { background:#140b1a; border:1px dashed #6a3e87; border-radius:13px; padding:12px; text-align:center; margin:10px 0; }
     .otp-big { font-size:2rem; font-weight:800; letter-spacing:8px; color:#ff77aa; margin:4px 0; }
-    .link-box { background:#140b1a; border:1px solid #452b57; border-radius:10px; padding:8px 10px; font-size:.8rem; word-break:break-all; color:#e4cff2; }
-    .ans-box { margin-top:14px; background:#150b1c; border:1px solid #452b57; border-radius:12px; padding:10px; font-size:.85rem; }
-    .ans-row { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid #2b1a38; }
+    .link-box { background:#140b1a; border:1px solid #452b57; border-radius:10px; padding:8px 10px; font-size:.78rem; word-break:break-all; color:#e4cff2; }
+    .ans-row { display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid #2b1a38; font-size:.84rem; }
     .ans-row:last-child { border-bottom:none; }
+    .alert-live { background:rgba(52,211,153,.16); border:1px solid rgba(52,211,153,.5); color:#a7f3d0; padding:9px 12px; border-radius:12px; margin-bottom:10px; font-size:.86rem; font-weight:700; text-align:center; }
     .otp-in { text-align:center; font-size:1.45rem !important; letter-spacing:8px; font-weight:800; }
     .err { color:var(--danger); font-size:.84rem; margin-top:8px; }
-    .stage { background:linear-gradient(180deg,#1d102b,#2d1438 75%,#190d22); border:1px solid #59326e; border-radius:16px; padding:10px 8px; text-align:center; margin-bottom:12px; position:relative; overflow:hidden; }
-    .stage svg { width:100%; max-width:390px; max-height:165px; height:auto; display:block; margin:0 auto; }
-    .play #boy { animation:walk 2.4s ease-in-out forwards; }
-    .play #boyBody { animation:bob .34s ease-in-out 7; }
-    .play #card { animation:give .9s ease-out 2.3s forwards; }
-    .play #hearts { opacity:0; animation:pop 1.3s ease-out 2.6s forwards; }
-    .talking #boyMouth { animation:mouthTalk .22s ease-in-out infinite; transform-origin:83px 82px; }
-    .talking #speechBubble { opacity:1 !important; transform:translateY(0) scale(1) !important; }
-    .dancing #boyFaceNormal, .dancing #boyArmsNormal, .dancing #boyLegsNormal { display:none; }
-    .dancing #boyFaceHappy, .dancing #boyArmsDance, .dancing #boyLegsDance { display:inline !important; }
-    .dancing #boyBody { animation:fullDance .42s ease-in-out infinite !important; transform-origin:79px 140px; }
-    .dancing #armL { animation:waveL .35s ease-in-out infinite; transform-origin:68px 100px; }
-    .dancing #armR { animation:waveR .35s ease-in-out infinite; transform-origin:90px 100px; }
-    .dancing #legDanceL { animation:kickL .35s ease-in-out infinite; transform-origin:74px 128px; }
-    .dancing #legDanceR { animation:kickR .35s ease-in-out infinite; transform-origin:84px 128px; }
-    .dancing #hearts, .dancing #confetti { opacity:1 !important; animation:pop .9s ease-out infinite alternate; }
-    .dancing #speechBubble { opacity:1 !important; transform:translateY(0) scale(1.05) !important; }
-    .crying #boyFaceNormal { display:none; }
-    .crying #boyFaceCry { display:inline !important; }
-    .crying #boyBody { animation:crySob .45s ease-in-out infinite !important; transform-origin:79px 140px; }
-    .crying #tear1 { animation:tearFall .75s linear infinite; }
-    .crying #tear2 { animation:tearFall .75s linear .35s infinite; }
-    .crying #speechBubble { opacity:1 !important; transform:translateY(0) scale(1) !important; }
-    @keyframes walk { to { transform:translateX(126px); } }
-    @keyframes bob { 50% { transform:translateY(-4px); } }
-    @keyframes give { to { transform:translate(20px,-7px) scale(1.3); } }
-    @keyframes pop { 0%{opacity:0;transform:translateY(8px)} 100%{opacity:1;transform:translateY(-10px)} }
-    @keyframes mouthTalk { 0%,100%{transform:scaleY(.5)} 50%{transform:scaleY(1.6)} }
-    @keyframes fullDance { 0%{transform:translateY(0) rotate(-6deg)} 25%{transform:translateY(-16px) rotate(5deg)} 50%{transform:translateY(-2px) rotate(7deg)} 75%{transform:translateY(-15px) rotate(-5deg)} 100%{transform:translateY(0) rotate(-6deg)} }
-    @keyframes waveL { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(38deg)} }
-    @keyframes waveR { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-38deg)} }
-    @keyframes kickL { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(25deg)} }
-    @keyframes kickR { 0%,100%{transform:rotate(0deg)} 50%{transform:rotate(-25deg)} }
-    @keyframes crySob { 0%,100%{transform:translateY(3px) rotate(-2deg)} 50%{transform:translateY(6px) rotate(2deg)} }
-    @keyframes tearFall { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(22px);opacity:0} }
+
+    /* CINEMATIC STAGE */
+    .stage { border:1px solid #6b3d85; border-radius:18px; padding:8px; text-align:center; margin-bottom:12px; position:relative; overflow:hidden; background-size:cover; background-position:center; min-height:198px; }
+    .stage-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(14,8,20,.65) 0%,rgba(14,8,20,.1) 55%); pointer-events:none; }
+    .stage-inner { position:relative; z-index:2; }
+    .stage svg { width:100%; max-width:410px; height:172px; display:block; margin:0 auto; }
+
+    /* PHOTO ACTORS MODE */
+    .photo-arena { position:relative; height:158px; display:flex; align-items:flex-end; justify-content:space-between; padding:12px 24px 16px; }
+    .p-actor { display:flex; flex-direction:column; align-items:center; transition:transform 2.2s ease-in-out; position:relative; }
+    .p-actor img { width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #fde68a; box-shadow:0 8px 24px rgba(0,0,0,.55); background:#211329; }
+    .p-tag { margin-top:5px; font-size:.72rem; font-weight:700; background:rgba(17,9,21,.75); padding:2px 8px; border-radius:999px; color:#ffe4ef; }
+    .p-bubble { position:absolute; top:-32px; background:#fff0f6; color:#b91c5c; font-size:.72rem; font-weight:800; padding:4px 9px; border-radius:10px; border:1.5px solid #ff4d8d; white-space:nowrap; opacity:0; transition:opacity .25s; }
+    .p-card-fly { position:absolute; left:52%; bottom:46px; font-size:24px; opacity:0; transform:translateX(-40px) scale(.7); transition:all 1s ease; }
+    .p-tear { position:absolute; top:38px; right:10px; font-size:16px; opacity:0; }
+    .play .p-boy { transform:translateX(88px); }
+    .play .p-card-fly { opacity:1; transform:translateX(6px) scale(1.15); }
+    .talking .p-bubble { opacity:1; }
+    .talking .p-boy img { box-shadow:0 0 0 4px rgba(255,77,141,.55),0 8px 24px rgba(0,0,0,.55); }
+    .dancing .p-boy, .dancing .p-girl { animation:pDance .48s ease-in-out infinite; }
+    .crying .p-boy { animation:pCry .45s ease-in-out infinite; }
+    .crying .p-tear { opacity:1; animation:tearDrop .8s linear infinite; }
+    @keyframes pDance { 0%,100%{transform:translateX(88px) translateY(0)} 50%{transform:translateX(88px) translateY(-14px)} }
+    .dancing .p-girl { animation:gDance .48s ease-in-out infinite; }
+    @keyframes gDance { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+    @keyframes pCry { 0%,100%{transform:translateX(88px) rotate(-3deg)} 50%{transform:translateX(88px) rotate(3deg)} }
+    @keyframes tearDrop { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(22px);opacity:0} }
+
+    /* SVG CHARACTERS ANIMATIONS */
+    .play #boyGrp { animation:svgWalk 2.4s ease-in-out forwards; }
+    .play #boyTilt { animation:svgBob .36s ease-in-out 6; }
+    .play #propCard { animation:cardGive .9s ease-out 2.2s forwards; }
+    .play #svgHearts { opacity:0; animation:popUp 1.2s ease-out 2.5s forwards; }
+    .talking #svgMouth { animation:mouthMove .22s ease-in-out infinite; transform-origin:84px 79px; }
+    .talking #svgBubble { opacity:1 !important; }
+    .dancing #faceNorm { display:none; }
+    .dancing #faceHappy { display:inline !important; }
+    .dancing #boyTilt { animation:fullJump .42s ease-in-out infinite !important; }
+    .dancing #girlGrp { animation:girlJump .45s ease-in-out infinite; }
+    .dancing #svgHearts { opacity:1 !important; animation:popUp .8s ease-out infinite alternate; }
+    .dancing #svgBubble { opacity:1 !important; }
+    .crying #faceNorm { display:none; }
+    .crying #faceCry { display:inline !important; }
+    .crying #boyTilt { animation:svgCry .42s ease-in-out infinite !important; }
+    .crying #stear1 { animation:tearDrop .75s linear infinite; }
+    .crying #stear2 { animation:tearDrop .75s linear .35s infinite; }
+    .crying #svgBubble { opacity:1 !important; }
+    .kneel #boyTilt { transform:translateY(14px) rotate(6deg); }
+    @keyframes svgWalk { to { transform:translateX(124px); } }
+    @keyframes svgBob { 50% { transform:translateY(-4px); } }
+    @keyframes cardGive { to { transform:translate(16px,-6px) scale(1.25); } }
+    @keyframes popUp { 0%{opacity:0;transform:translateY(8px)} 100%{opacity:1;transform:translateY(-8px)} }
+    @keyframes mouthMove { 0%,100%{transform:scaleY(.5)} 50%{transform:scaleY(1.6)} }
+    @keyframes fullJump { 0%,100%{transform:translateY(0) rotate(-3deg)} 50%{transform:translateY(-14px) rotate(4deg)} }
+    @keyframes girlJump { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+    @keyframes svgCry { 0%,100%{transform:translateY(3px) rotate(-2deg)} 50%{transform:translateY(6px) rotate(2deg)} }
+
     .p-card { background:linear-gradient(155deg,rgba(255,77,141,.14),rgba(147,51,234,.12)); border:1px solid rgba(255,77,141,.45); border-radius:16px; padding:16px 14px; text-align:center; }
     .banner { margin:8px 0 0; padding:7px 10px; border-radius:9px; background:rgba(251,191,36,.16); border:1px solid rgba(251,191,36,.4); color:#fde68a; font-size:.82rem; font-weight:600; }
-    .q-txt { font-size:1.2rem; font-weight:700; margin:12px 0 10px; line-height:1.35; }
-    .replay-btn { width:auto; margin:0 auto 12px; padding:5px 12px; font-size:.76rem; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#ffd6e7; display:inline-block; }
-    .arena { display:flex; justify-content:center; gap:12px; min-height:58px; align-items:center; }
+    .q-txt { font-size:1.18rem; font-weight:700; margin:10px 0; line-height:1.35; }
+    .replay-btn { width:auto; margin:0 auto 10px; padding:5px 12px; font-size:.76rem; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#ffd6e7; display:inline-block; }
+    .arena { display:flex; justify-content:center; gap:12px; min-height:56px; align-items:center; }
     .yes-b { width:120px; margin:0; }
     .no-b { width:105px; margin:0; background:#332042; border:1px solid #5c3d75; transition:transform .22s ease; }
     .note { margin-top:12px; padding:12px; border-radius:10px; background:rgba(20,11,26,.75); white-space:pre-wrap; text-align:left; font-size:.94rem; }
+    .mem-polaroid { margin-top:12px; background:#fff; color:#1f1226; padding:8px 8px 14px; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.45); }
+    .mem-polaroid img { width:100%; max-height:240px; object-fit:cover; border-radius:8px; display:block; }
+    .mem-polaroid div { font-size:.82rem; font-weight:700; margin-top:6px; color:#be185d; }
     .hidden { display:none !important; }
   </style>
 </head>
 <body>
+<canvas id="fxCanvas"></canvas>
 <div class="app">
   <div class="top">
     <span class="brand">HEARTLOCK</span>
-    <div class="top-right">
-      <button id="soundToggle" class="sound-btn hidden" onclick="toggleSound()">🔊 Sound ON</button>
+    <div class="top-r">
+      <button id="soundToggle" class="s-btn hidden" onclick="toggleSound()">🔊 Music ON</button>
       <span id="pill" class="pill">Proposal App</span>
     </div>
   </div>
+
+  <!-- SENDER VIEW -->
   <div id="senderView">
     <div id="sForm">
       <h2>Create Proposal Card</h2>
-      <p class="sub">Record your own voice (optional!) for each question so he asks in your sweet human voice!</p>
+      <p class="sub">Upload your own Boy, Girl & Sunset Background photos (or use the Golden Meadow look!), add voice & shayari!</p>
+
       <div class="row2">
-        <div><label>Your Name</label><input id="sName" type="text" maxlength="50" placeholder="Rahul" /></div>
+        <div><label>Your Name</label><input id="sName" type="text" maxlength="50" placeholder="Sahil" /></div>
         <div><label>Her Name</label><input id="cName" type="text" maxlength="50" placeholder="Priya" /></div>
       </div>
+
+      <div class="row2">
+        <div>
+          <label>Animation Theme</label>
+          <select id="themeSel">
+            <option value="sunset">🌅 Golden Sunset Meadow</option>
+            <option value="proposal">🌹 Kneel & Rose Propose</option>
+            <option value="night">🌙 Starry Romantic Night</option>
+          </select>
+        </div>
+        <div>
+          <label>✨ Ready Shayari / Lines</label>
+          <select id="presetSel" onchange="applyPreset()">
+            <option value="">Choose a preset...</option>
+            <option value="filmy">💖 Filmy Romantic</option>
+            <option value="shayari">✍️ Hindi Shayari</option>
+            <option value="cute">🥺 Cute & Funny</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="box">
+        <div style="font-size:.82rem;font-weight:700;color:#ff9dc2;">📸 Upload Custom Photos (Optional)</div>
+        <div class="up-grid">
+          <label class="up-card"><span>👦 Boy Photo</span><input type="file" accept="image/*" class="hidden" onchange="pickImg(this,'boy',360)" /><img id="pvBoy" class="hidden" /></label>
+          <label class="up-card"><span>👧 Girl Photo</span><input type="file" accept="image/*" class="hidden" onchange="pickImg(this,'girl',360)" /><img id="pvGirl" class="hidden" /></label>
+          <label class="up-card"><span>🌅 Meadow/BG Photo</span><input type="file" accept="image/*" class="hidden" onchange="pickImg(this,'bg',720)" /><img id="pvBg" class="hidden" /></label>
+          <label class="up-card"><span>🖼️ 1-Time Gift Photo</span><input type="file" accept="image/*" class="hidden" onchange="pickImg(this,'mem',720)" /><img id="pvMem" class="hidden" /></label>
+        </div>
+      </div>
+
       <label>Personal Questions</label>
       <div id="qList"></div>
       <button class="sec" type="button" onclick="addQ('',false)">+ Add Question</button>
+
       <label>Final Message</label>
-      <textarea id="fNote" maxlength="1000" placeholder="Write something from your heart..."></textarea>
+      <textarea id="fNote" maxlength="1000" placeholder="Write something straight from your heart..."></textarea>
+
       <div id="cErr" class="err hidden"></div>
       <button id="cBtn" onclick="createCard()">Create Card & Generate Code</button>
     </div>
+
     <div id="sDash" class="hidden">
+      <div id="liveAlert" class="alert-live hidden"></div>
       <h2 id="dHead">Proposal Dashboard</h2>
-      <p class="sub">Send the link and tell her the code. After 1 view it locks until you generate a new code.</p>
+      <p class="sub">Share the link & code. After 1 view it locks until you generate a new code.</p>
       <div class="otp-box">
         <div style="font-size:.76rem;color:var(--muted)">SECRET CODE</div>
         <div class="otp-big" id="dOtp">------</div>
@@ -125,20 +199,23 @@
       </div>
       <div class="link-box" id="dLink"></div>
       <div class="row2">
-        <button class="sec" onclick="cp(dData?.receiverUrl,this)">Copy Her Link</button>
+        <button class="wa" onclick="shareWaLink()">💬 Send on WhatsApp</button>
         <button class="sec" id="cpCodeBtn" onclick="cp(dData?.otp,this)">Copy Code</button>
       </div>
       <div class="row2">
+        <button class="sec" onclick="cp(dData?.receiverUrl,this)">Copy Her Link</button>
         <button id="newCodeBtn" onclick="genCode()">Generate New Code</button>
-        <button class="sec" onclick="cp(dData?.dashboardUrl,this)">Save My Link</button>
       </div>
-      <div class="ans-box"><strong style="color:#ff9dc2">Her Answers:</strong><div id="dAns" style="margin-top:6px;color:var(--muted)">Waiting...</div></div>
+      <button class="sec" onclick="cp(dData?.dashboardUrl,this)">📌 Save My Dashboard Link</button>
+      <div class="box"><strong style="color:#ff9dc2;font-size:.85rem;">Her Answers:</strong><div id="dAns" style="margin-top:6px;color:var(--muted);font-size:.84rem;">Waiting for her...</div></div>
       <div class="row2">
         <button class="del" onclick="delCard()">Delete Forever</button>
         <button class="sec" onclick="resetSender()">New Card</button>
       </div>
     </div>
   </div>
+
+  <!-- RECEIVER VIEW -->
   <div id="receiverView" class="hidden">
     <div id="rGate">
       <h2 id="gTitle">Special Proposal Card</h2>
@@ -149,74 +226,286 @@
         <button id="uBtn" onclick="unlock()">Unlock Card</button>
       </div>
     </div>
+
     <div id="rStage" class="hidden">
       <div class="stage" id="stageBox">
-        <svg viewBox="0 0 360 170" xmlns="http://www.w3.org/2000/svg">
-          <ellipse cx="180" cy="152" rx="155" ry="11" fill="rgba(255,77,141,.14)" />
-          <line x1="25" y1="150" x2="335" y2="150" stroke="#5b3270" stroke-width="2" />
-          <g id="hearts">
-            <path d="M210 58 C210 52,201 52,201 59 C201 65,210 70,210 70 C210 70,219 65,219 59 C219 52,210 52,210 58 Z" fill="#ff4d8d"/>
-            <path d="M232 41 C232 37,226 37,226 42 C226 46,232 50,232 50 C232 50,238 46,238 42 C238 37,232 37,232 41 Z" fill="#ff85b3"/>
-          </g>
-          <g id="confetti" style="opacity:0;"><circle cx="170" cy="36" r="3" fill="#fbbf24"/><circle cx="248" cy="32" r="3" fill="#34d399"/><circle cx="192" cy="24" r="2.5" fill="#60a5fa"/><circle cx="235" cy="64" r="2.8" fill="#f472b6"/></g>
-          <g id="girl">
-            <path d="M271 66 C262 68,260 91,265 102 L295 102 C300 91,298 68,289 66 Z" fill="#2a1635"/>
-            <path d="M272 96 L288 96 L297 132 L263 132 Z" fill="#ff5e99"/>
-            <line x1="274" y1="132" x2="274" y2="148" stroke="#ffd2c2" stroke-width="4" stroke-linecap="round"/>
-            <line x1="286" y1="132" x2="286" y2="148" stroke="#ffd2c2" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="280" cy="76" r="14" fill="#ffd8c8"/>
-            <path d="M266 74 C268 61,292 61,294 74 C288 68,272 68,266 74 Z" fill="#2a1635"/>
-            <circle cx="275" cy="76" r="1.6" fill="#2a1635"/>
-            <path d="M274 82 Q278 85 282 82" stroke="#c95b78" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-          </g>
-          <g id="boy"><g id="boyBody">
-            <g id="speechBubble" style="opacity:0;transform:translateY(5px) scale(.9);transition:all .22s ease;">
-              <rect x="42" y="16" width="84" height="28" rx="10" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.6"/>
-              <path d="M78 44 L83 52 L88 44 Z" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.4"/>
-              <text id="bubbleTxt" x="84" y="34" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c5c">Asking...</text>
+        <div class="stage-overlay"></div>
+        <div class="stage-inner">
+          <!-- PHOTO ACTORS (shown if user uploaded boy & girl photos) -->
+          <div id="photoArena" class="photo-arena hidden">
+            <div class="p-actor p-boy">
+              <div class="p-bubble" id="pBubble">Asking... 💌</div>
+              <div class="p-tear">💧</div>
+              <img id="boyAvatarImg" alt="Boy" />
+              <span class="p-tag" id="boyTag">He</span>
+            </div>
+            <div class="p-card-fly">💌</div>
+            <div class="p-actor p-girl">
+              <img id="girlAvatarImg" alt="Girl" />
+              <span class="p-tag" id="girlTag">You</span>
+            </div>
+          </div>
+
+          <!-- ILLUSTRATED GOLDEN-HOUR SVG SCENE (NO STICK FIGURES!) -->
+          <svg id="svgScene" viewBox="0 0 360 172" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="skySun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
+              <linearGradient id="skyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#170b2b"/><stop offset="100%" stop-color="#3b1754"/></linearGradient>
+              <linearGradient id="hill1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#65a30d"/><stop offset="100%" stop-color="#365314"/></linearGradient>
+              <linearGradient id="hill2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#84cc16"/><stop offset="100%" stop-color="#3f6212"/></linearGradient>
+            </defs>
+            <rect id="skyRect" width="360" height="172" rx="12" fill="url(#skySun)" />
+            <circle id="sunDisc" cx="76" cy="54" r="24" fill="#fef08a" opacity="0.9" />
+            <g id="nightStars" opacity="0"><circle cx="50" cy="28" r="1.8" fill="#fff"/><circle cx="150" cy="22" r="1.5" fill="#fff"/><circle cx="240" cy="34" r="2" fill="#fff"/><circle cx="315" cy="24" r="1.6" fill="#fff"/></g>
+            <g id="meadowHills">
+              <path d="M0 112 Q100 92 210 110 T360 104 L360 172 L0 172 Z" fill="url(#hill1)"/>
+              <path d="M0 128 Q140 112 250 126 T360 122 L360 172 L0 172 Z" fill="url(#hill2)"/>
             </g>
-            <g id="boyLegsNormal"><line x1="74" y1="128" x2="70" y2="148" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/><line x1="84" y1="128" x2="88" y2="148" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/></g>
-            <g id="boyLegsDance" style="display:none;"><line id="legDanceL" x1="74" y1="128" x2="64" y2="146" stroke="#3b82f6" stroke-width="4.5" stroke-linecap="round"/><line id="legDanceR" x1="84" y1="128" x2="96" y2="146" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/></g>
-            <rect x="68" y="94" width="22" height="35" rx="7" fill="#60a5fa"/>
-            <g id="boyArmsNormal"><path d="M86 103 L104 108" stroke="#ffd8c8" stroke-width="4.5" stroke-linecap="round"/><g id="card"><rect x="100" y="97" width="22" height="16" rx="3" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.8"/><path d="M100 99 L111 107 L122 99" fill="none" stroke="#ff4d8d" stroke-width="1.4"/></g></g>
-            <g id="boyArmsDance" style="display:none;"><path id="armL" d="M68 100 L52 80" stroke="#ffd8c8" stroke-width="4.5" stroke-linecap="round"/><path id="armR" d="M90 100 L108 80" stroke="#ffd8c8" stroke-width="4.5" stroke-linecap="round"/></g>
-            <circle cx="79" cy="76" r="14" fill="#ffd8c8"/>
-            <path d="M65 74 C66 59,93 59,93 73 C86 67,72 67,65 74 Z" fill="#1e1429"/>
-            <g id="boyFaceNormal"><circle cx="84" cy="75" r="1.6" fill="#1e1429"/><ellipse id="boyMouth" cx="83" cy="82" rx="3" ry="1.8" fill="#a8324c"/></g>
-            <g id="boyFaceHappy" style="display:none;"><path d="M72 74 Q75 70 78 74" stroke="#1e1429" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M82 74 Q85 70 88 74" stroke="#1e1429" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="71" cy="79" r="2.2" fill="#fb7185" opacity=".55"/><circle cx="88" cy="79" r="2.2" fill="#fb7185" opacity=".55"/><path d="M75 80 Q81 89 87 80 Z" fill="#b91c5c"/></g>
-            <g id="boyFaceCry" style="display:none;"><path d="M72 72 L77 75" stroke="#1e1429" stroke-width="1.7" stroke-linecap="round"/><path d="M87 72 L82 75" stroke="#1e1429" stroke-width="1.7" stroke-linecap="round"/><circle cx="74" cy="77" r="1.6" fill="#1e1429"/><circle cx="85" cy="77" r="1.6" fill="#1e1429"/><path id="tear1" d="M74 79 C74 79,71 84,74 86 C77 84,74 79,74 79 Z" fill="#60a5fa"/><path id="tear2" d="M85 79 C85 79,82 84,85 86 C88 84,85 79,85 79 Z" fill="#60a5fa"/><path d="M76 85 Q80 80 84 85" stroke="#a8324c" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-          </g></g>
-        </svg>
-        <div id="stCap" style="margin:6px 0 2px;font-size:.9rem;font-weight:600;color:#ffd0e3">He is walking over to you...</div>
-        <button id="openBtn" class="hidden" onclick="openQ()">Open Proposal Card</button>
+
+            <g id="svgHearts">
+              <path d="M214 54 C214 48,204 48,204 55 C204 62,214 67,214 67 C214 67,224 62,224 55 C224 48,214 48,214 54 Z" fill="#ff3b7f"/>
+              <path d="M236 38 C236 34,230 34,230 39 C230 43,236 47,236 47 C236 47,242 43,242 39 C242 34,236 34,236 38 Z" fill="#ff85b3"/>
+            </g>
+
+            <!-- ILLUSTRATED GIRL (White floral dupatta, long dark hair, sunset lit) -->
+            <g id="girlGrp">
+              <ellipse cx="282" cy="154" rx="22" ry="5" fill="rgba(0,0,0,.25)"/>
+              <!-- Long Flowing Hair -->
+              <path d="M262 66 C252 80,254 114,262 124 L302 124 C310 112,312 78,300 66 Z" fill="#2b1610"/>
+              <!-- Kurti + Floral White Dupatta -->
+              <path d="M262 104 C264 94,300 94,302 104 L309 152 L255 152 Z" fill="#f5efe6"/>
+              <path d="M263 106 L278 152 L292 152 L301 106" fill="#ebe1d5" opacity=".7"/>
+              <circle cx="272" cy="122" r="2.2" fill="#2d2024"/><circle cx="289" cy="118" r="2" fill="#2d2024"/><circle cx="281" cy="136" r="2.3" fill="#2d2024"/><circle cx="295" cy="138" r="2" fill="#2d2024"/>
+              <!-- Neck & Face -->
+              <rect x="277" y="90" width="10" height="10" rx="4" fill="#f2bfa8"/>
+              <ellipse cx="282" cy="76" rx="15" ry="17" fill="#f7c8b2"/>
+              <path d="M266 72 C268 54,297 54,298 72 C292 63,273 63,266 72 Z" fill="#2b1610"/>
+              <circle cx="276" cy="75" r="2" fill="#1f120e"/><circle cx="288" cy="75" r="2" fill="#1f120e"/>
+              <ellipse cx="273" cy="80" rx="3" ry="1.6" fill="#fb7185" opacity=".45"/>
+              <ellipse cx="291" cy="80" rx="3" ry="1.6" fill="#fb7185" opacity=".45"/>
+              <path d="M277 83 Q282 88 287 83" stroke="#be4b68" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+
+            <!-- ILLUSTRATED BOY (Beige linen shirt, messy hair, holding rose + card) -->
+            <g id="boyGrp"><g id="boyTilt">
+              <g id="svgBubble" style="opacity:0;transition:opacity .22s;">
+                <rect x="38" y="14" width="90" height="27" rx="10" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.6"/>
+                <path d="M77 41 L82 49 L87 41 Z" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.4"/>
+                <text id="svgBubbleTxt" x="83" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c5c">Asking... 💌</text>
+              </g>
+              <ellipse cx="80" cy="154" rx="22" ry="5" fill="rgba(0,0,0,.25)"/>
+              <!-- Trousers & Beige Linen Shirt -->
+              <path d="M64 134 L77 134 L77 154 L63 154 Z" fill="#2b303a"/>
+              <path d="M83 134 L96 134 L97 154 L83 154 Z" fill="#2b303a"/>
+              <path d="M58 102 C60 92,100 92,102 102 L100 138 L60 138 Z" fill="#dcd0c0"/>
+              <path d="M73 94 L80 104 L87 94" fill="none" stroke="#b09f89" stroke-width="1.8"/>
+              <!-- Sculpted Arm Holding Card + Rose -->
+              <path d="M97 104 C108 104,114 112,112 117 C106 118,98 114,94 111 Z" fill="#d4c5b2"/>
+              <g id="propCard">
+                <rect x="106" y="102" width="23" height="17" rx="3.5" fill="#fff0f6" stroke="#ff3b7f" stroke-width="1.8"/>
+                <path d="M106 104 L117.5 112 L129 104" fill="none" stroke="#ff3b7f" stroke-width="1.4"/>
+                <circle id="roseHead" cx="109" cy="100" r="4.5" fill="#e11d48"/>
+              </g>
+              <!-- Neck & Face -->
+              <rect x="75" y="89" width="10" height="9" rx="4" fill="#e8b49a"/>
+              <ellipse cx="80" cy="74" rx="15" ry="17" fill="#f2bfa4"/>
+              <!-- Tousled Dark Hair -->
+              <path d="M63 72 C62 52,98 50,97 72 C92 61,72 60,63 72 Z" fill="#24150e"/>
+              <path d="M66 60 Q78 49 92 58" stroke="#3b2317" stroke-width="3" fill="none" stroke-linecap="round"/>
+
+              <g id="faceNorm">
+                <circle cx="75" cy="74" r="1.9" fill="#1f120e"/><circle cx="86" cy="74" r="1.9" fill="#1f120e"/>
+                <ellipse id="svgMouth" cx="81" cy="82" rx="3.2" ry="1.8" fill="#a8324c"/>
+              </g>
+              <g id="faceHappy" style="display:none;">
+                <path d="M72 74 Q75 69 78 74" stroke="#1f120e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+                <path d="M83 74 Q86 69 89 74" stroke="#1f120e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+                <path d="M75 80 Q81 89 87 80 Z" fill="#be123c"/>
+              </g>
+              <g id="faceCry" style="display:none;">
+                <path d="M72 71 L77 74" stroke="#1f120e" stroke-width="1.7" stroke-linecap="round"/>
+                <path d="M89 71 L84 74" stroke="#1f120e" stroke-width="1.7" stroke-linecap="round"/>
+                <circle cx="75" cy="76" r="1.8" fill="#1f120e"/><circle cx="86" cy="76" r="1.8" fill="#1f120e"/>
+                <path id="stear1" d="M75 79 C75 79,72 84,75 86 C78 84,75 79,75 79 Z" fill="#38bdf8"/>
+                <path id="stear2" d="M86 79 C86 79,83 84,86 86 C89 84,86 79,86 79 Z" fill="#38bdf8"/>
+                <path d="M77 85 Q81 80 85 85" stroke="#a8324c" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+            </g></g>
+          </svg>
+
+          <div id="stCap" style="margin:6px 0 2px;font-size:.9rem;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);">He is coming to you...</div>
+          <button id="openBtn" class="hidden" onclick="openQ()">Open Proposal Card 💌</button>
+        </div>
       </div>
     </div>
+
     <div id="rQs" class="hidden">
       <div class="p-card">
         <div id="qCnt" style="font-size:.76rem;color:#ff9dc2;font-weight:700"></div>
         <div id="rBan" class="banner hidden"></div>
         <div id="qTxt" class="q-txt"></div>
         <button class="replay-btn" type="button" onclick="playCurrentVoice()">🔊 Hear Again</button>
-        <div class="arena"><button class="yes-b" id="yBtn" onclick="ans('Yes')">Yes</button><button class="no-b" id="nBtn" onclick="ans('No')">No</button></div>
+        <div class="arena"><button class="yes-b" id="yBtn" onclick="ans('Yes')">Yes ❤️</button><button class="no-b" id="nBtn" onclick="ans('No')">No</button></div>
       </div>
     </div>
+
     <div id="rDone" class="hidden">
-      <div class="p-card"><h2 id="doneT">Thank You!</h2><div id="doneN" class="note"></div><p class="sub" style="margin-top:10px;margin-bottom:0">Card is now locked. Ask him for a new code to open it again.</p></div>
+      <div class="p-card">
+        <h2 id="doneT">Thank You!</h2>
+        <div id="doneMem" class="mem-polaroid hidden"><img id="doneMemImg" alt="Memory" /><div>A Special Memory For You ❤️</div></div>
+        <div id="doneN" class="note"></div>
+        <p class="sub" style="margin-top:10px;margin-bottom:0">Card is now locked. Ask him for a new code to open it again.</p>
+      </div>
     </div>
   </div>
 </div>
+
 <script>
+if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});
 const KEY="hl_sender_v1", P=new URLSearchParams(location.search);
 const rId=P.get("id"), mId=P.get("manage"), mTok=P.get("token");
-let sSes=null, dData=null, dTimer=null, uData=null, qi=0, dodges=0, answers=[], soundOn=true, talkTimer=null, activeAudio=null, audioCtx=null, loadedVoices=[];
+let sSes=null, dData=null, dTimer=null, uData=null, qi=0, dodges=0, answers=[];
+let soundOn=true, talkTimer=null, activeAudio=null, audioCtx=null, bgTimer=null, loadedVoices=[];
+let photos={boy:"",girl:"",bg:"",mem:""}, prevOpen=0, prevAnsLen=0;
+
 if("speechSynthesis" in window){ loadedVoices=speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{ loadedVoices=speechSynthesis.getVoices(); }; }
 const setPill=(t,c="")=>{ const e=document.getElementById("pill"); e.textContent=t; e.className="pill"+(c?" "+c:""); };
-async function cp(txt,btn){ if(!txt)return; try{ if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(txt); else { const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); } const o=btn.textContent; btn.textContent="Copied!"; setTimeout(()=>btn.textContent=o,1200); }catch{ alert(txt); } }
-function playTone(type){ if(!soundOn)return; try{ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); const now=audioCtx.currentTime, notes=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784]; notes.forEach((f,i)=>{ const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.type=type==="sad"?"triangle":"sine"; o.frequency.setValueAtTime(f,now+i*.11); g.gain.setValueAtTime(.001,now+i*.11); g.gain.exponentialRampToValueAtTime(.12,now+i*.11+.03); g.gain.exponentialRampToValueAtTime(.001,now+i*.11+.28); o.connect(g); g.connect(audioCtx.destination); o.start(now+i*.11); o.stop(now+i*.11+.3); }); }catch{} }
-function toggleSound(){ soundOn=!soundOn; document.getElementById("soundToggle").textContent=soundOn?"🔊 Sound ON":"🔇 Muted"; if(!soundOn) stopAllAudio(); }
-function stopAllAudio(){ if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} } if("speechSynthesis" in window) try{speechSynthesis.cancel();}catch{} clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); }
-function setMood(mood,b){ const st=document.getElementById("stageBox"); st.classList.remove("talking","dancing","crying"); void st.offsetWidth; if(b) document.getElementById("bubbleTxt").textContent=b; if(mood) st.classList.add(mood); }
-function speakNatural(text,lbl="Asking..."){
+
+async function cp(txt,btn){
+  if(!txt)return;
+  try{
+    if(navigator.clipboard&&window.isSecureContext) await navigator.clipboard.writeText(txt);
+    else { const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
+    const o=btn.textContent; btn.textContent="Copied!"; setTimeout(()=>btn.textContent=o,1200);
+  }catch{ alert(txt); }
+}
+
+/* COMPRESS GALLERY PHOTOS */
+function pickImg(inp, key, maxW){
+  const f=inp.files?.[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1, maxW/img.width), c=document.createElement("canvas");
+      c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      const out=c.toDataURL("image/jpeg",0.72);
+      photos[key]=out;
+      const pvId=key==="boy"?"pvBoy":key==="girl"?"pvGirl":key==="bg"?"pvBg":"pvMem";
+      const pv=document.getElementById(pvId); pv.src=out; pv.classList.remove("hidden");
+    };
+    img.src=r.result;
+  };
+  r.readAsDataURL(f);
+}
+
+/* SHAYARI & ROMANTIC PRESETS */
+const PRESETS={
+  filmy:{ qs:[["Do you remember our very first conversation?",false],["Do you smile whenever my message pops up?",false],["Do you love me?",true]], note:"You are the best chapter of my life. No matter what, I just wanted you to know how special you are to me ❤️" },
+  shayari:{ qs:[["Kya tumhe bhi meri baatein yaad aati hain?",false],["Kya main tumhari zindagi ka hamesha hissa ban sakta hoon?",false],["Do you love me?",true]], note:"Na chaand chahiye na sitaare chahiye,\nBas har mod par tera saath aur pyari si muskaan chahiye ❤️✨" },
+  cute:{ qs:[["Sach batana, kya main thoda sa cute hoon?",false],["Kya mere saath momos/coffee pe chalogi?",false],["Do you love me?",true]], note:"Ab Yes bol hi diya hai toh party kab de rahi ho? 😄❤️" }
+};
+function applyPreset(){
+  const v=document.getElementById("presetSel").value;
+  if(!PRESETS[v])return;
+  document.getElementById("qList").innerHTML="";
+  PRESETS[v].qs.forEach(([t,p])=>addQ(t,p));
+  document.getElementById("fNote").value=PRESETS[v].note;
+}
+
+/* ROMANTIC PIANO & SOUND EFFECTS */
+function ensureAudio(){
+  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==="suspended") audioCtx.resume();
+}
+function playPianoNote(freq, dur=0.7, vol=0.035, type="sine"){
+  if(!soundOn)return;
+  try{
+    ensureAudio();
+    const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,now);
+    g.gain.setValueAtTime(0.001,now);
+    g.gain.exponentialRampToValueAtTime(vol,now+0.04);
+    g.gain.exponentialRampToValueAtTime(0.0008,now+dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(now); o.stop(now+dur+0.05);
+  }catch{}
+}
+const BG_NOTES=[440,523.25,659.25,523.25, 349.23,440,523.25,440, 392,493.88,587.33,493.88, 329.63,392,493.88,392];
+let bgIdx=0;
+function startBgMusic(){
+  clearInterval(bgTimer);
+  bgTimer=setInterval(()=>{ if(soundOn){ playPianoNote(BG_NOTES[bgIdx%BG_NOTES.length],0.85,0.024,"sine"); bgIdx++; } }, 460);
+}
+function stopBgMusic(){ clearInterval(bgTimer); }
+function playTone(type){
+  if(!soundOn)return;
+  const arr=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784];
+  arr.forEach((f,i)=>setTimeout(()=>playPianoNote(f,0.45,0.09,type==="sad"?"triangle":"sine"),i*110));
+}
+
+function toggleSound(){
+  soundOn=!soundOn;
+  document.getElementById("soundToggle").textContent=soundOn?"🔊 Music ON":"🔇 Muted";
+  if(!soundOn) stopAllAudio();
+}
+function stopAllAudio(){
+  if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} }
+  if("speechSynthesis" in window) try{speechSynthesis.cancel();}catch{}
+  clearTimeout(talkTimer);
+  document.getElementById("stageBox").classList.remove("talking");
+}
+
+/* FIREWORKS + ROSE PETALS */
+function spawnPetals(){
+  const icons=["🌸","🌹","✨","💖"];
+  for(let i=0;i<22;i++){
+    setTimeout(()=>{
+      const p=document.createElement("div"); p.className="petal";
+      p.textContent=icons[i%icons.length];
+      p.style.left=Math.random()*96+"vw";
+      p.style.animationDuration=(2.4+Math.random()*2)+"s";
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(),4500);
+    }, i*90);
+  }
+}
+function launchFireworks(){
+  const c=document.getElementById("fxCanvas"), ctx=c.getContext("2d");
+  c.width=innerWidth; c.height=innerHeight;
+  const pts=[], cols=["#ff4d8d","#fde68a","#34d399","#60a5fa","#f472b6"];
+  for(let b=0;b<4;b++){
+    const cx=(0.2+Math.random()*0.6)*c.width, cy=(0.18+Math.random()*0.35)*c.height;
+    for(let i=0;i<28;i++){
+      const a=Math.random()*Math.PI*2, sp=2+Math.random()*4.5;
+      pts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:cols[i%cols.length],life:55});
+    }
+  }
+  function tick(){
+    ctx.clearRect(0,0,c.width,c.height);
+    let alive=0;
+    pts.forEach(p=>{
+      if(p.life<=0)return; alive++;
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.life--;
+      ctx.globalAlpha=p.life/55; ctx.fillStyle=p.col;
+      ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill();
+    });
+    if(alive>0) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
+  }
+  tick();
+}
+
+function setMood(mood,lbl){
+  const st=document.getElementById("stageBox");
+  st.classList.remove("talking","dancing","crying"); void st.offsetWidth;
+  if(lbl){
+    document.getElementById("svgBubbleTxt").textContent=lbl;
+    document.getElementById("pBubble").textContent=lbl;
+  }
+  if(mood) st.classList.add(mood);
+}
+function speakNatural(text,lbl="Asking... 💌"){
   stopAllAudio(); setMood("talking",lbl);
   talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),3200);
   if(!soundOn||!("speechSynthesis" in window))return;
@@ -238,10 +527,12 @@ function playVoiceOrTts(aud,txt,lbl){
   }
   speakNatural(txt,lbl);
 }
+
+/* SENDER BUILDER */
 function addQ(txt="",play=false){
   const list=document.getElementById("qList"); if(list.children.length>=10)return;
   const d=document.createElement("div"); d.className="q-item";
-  d.innerHTML=`<div class="q-top"><input type="text" maxlength="200" placeholder="Question..."><button type="button" class="q-rem">X</button></div><label class="q-chk"><input type="checkbox"><span>Playful 'No' (cries, dodges 2 times & repeats)</span></label><div class="rec-row"><button type="button" class="rec-btn rec-go">🎤 Record My Voice</button><button type="button" class="rec-btn rec-play hidden">▶ Play</button><button type="button" class="rec-btn rec-del hidden">🗑</button><span class="rec-st" style="font-size:.73rem;color:#cbb1db"></span></div>`;
+  d.innerHTML=`<div class="q-top"><input type="text" maxlength="200" placeholder="Question..."><button type="button" class="q-rem">X</button></div><label class="q-chk"><input type="checkbox"><span>Playful 'No' (cries, dodges 2 times & repeats)</span></label><div class="rec-row"><button type="button" class="rec-btn rec-go">🎤 Record My Voice</button><button type="button" class="rec-btn rec-play hidden">▶ Play</button><button type="button" class="rec-btn rec-del hidden">🗑</button><span class="rec-st" style="font-size:.72rem;color:#cbb1db"></span></div>`;
   d.querySelector('input[type="text"]').value=txt; d.querySelector('input[type="checkbox"]').checked=play;
   d.querySelector('.q-rem').onclick=()=>{ if(list.children.length>1)d.remove(); }; d.dataset.audio="";
   const go=d.querySelector(".rec-go"),pl=d.querySelector(".rec-play"),dl=d.querySelector(".rec-del"),st=d.querySelector(".rec-st");
@@ -266,19 +557,22 @@ function addQ(txt="",play=false){
   list.appendChild(d);
 }
 function initQs(){ document.getElementById("qList").innerHTML=""; addQ("Do you remember our first talk?",false); addQ("Do you like spending time with me?",false); addQ("Do you love me?",true); }
+
 async function createCard(){
-  const senderName=document.getElementById("sName").value.trim(), crushName=document.getElementById("cName").value.trim(), finalNote=document.getElementById("fNote").value.trim();
+  const senderName=document.getElementById("sName").value.trim(), crushName=document.getElementById("cName").value.trim();
+  const finalNote=document.getElementById("fNote").value.trim(), theme=document.getElementById("themeSel").value;
   const questions=[...document.querySelectorAll("#qList .q-item")].map(x=>({text:x.querySelector('input[type="text"]').value.trim(),playfulNo:x.querySelector('input[type="checkbox"]').checked,voiceAudio:x.dataset.audio||""})).filter(q=>q.text);
   const err=document.getElementById("cErr"); err.classList.add("hidden");
   if(!questions.length){ err.textContent="Add at least 1 question."; err.classList.remove("hidden"); return; }
   const b=document.getElementById("cBtn"); b.disabled=true; b.textContent="Creating...";
   try{
-    const res=await fetch("/api/proposals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senderName,crushName,questions,finalNote})});
+    const res=await fetch("/api/proposals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senderName,crushName,theme,boyPhoto:photos.boy,girlPhoto:photos.girl,bgPhoto:photos.bg,memoryPhoto:photos.mem,questions,finalNote})});
     const d=await res.json();
     if(!res.ok){ err.textContent=d.error||"Error"; err.classList.remove("hidden"); return; }
-    sSes={id:d.id,token:d.senderToken}; try{localStorage.setItem(KEY,JSON.stringify(sSes));}catch{} openDash();
+    sSes={id:d.id,token:d.senderToken}; try{localStorage.setItem(KEY,JSON.stringify(sSes));}catch{} prevOpen=0; prevAnsLen=0; openDash();
   }finally{ b.disabled=false; b.textContent="Create Card & Generate Code"; }
 }
+
 function openDash(){ document.getElementById("sForm").classList.add("hidden"); document.getElementById("sDash").classList.remove("hidden"); loadDash(); clearInterval(dTimer); dTimer=setInterval(loadDash,3000); }
 async function loadDash(){
   if(!sSes)return;
@@ -290,13 +584,34 @@ async function loadDash(){
   document.getElementById("dMeta").textContent=`Opened ${d.openCount} time(s) • Wrong tries: ${d.attempts}/${d.maxAttempts}`;
   if(d.locked){ setPill("Locked","warn"); document.getElementById("dOtp").textContent="LOCKED"; document.getElementById("cpCodeBtn").disabled=true; }
   else { setPill("Active Code","ok"); document.getElementById("dOtp").textContent=d.otp; document.getElementById("cpCodeBtn").disabled=false; }
+
+  const alertBox=document.getElementById("liveAlert");
+  if(d.openCount>prevOpen && prevOpen>=0){
+    if(prevOpen>0||d.openCount>0){ alertBox.textContent="👀 She just opened your proposal card!"; alertBox.classList.remove("hidden"); }
+    prevOpen=d.openCount;
+  }
+  const ansLen=d.answers?.length||0;
+  if(ansLen>0 && ansLen!==prevAnsLen){
+    prevAnsLen=ansLen;
+    if(d.answers[ansLen-1]?.answer==="Yes"){
+      alertBox.textContent="🎉❤️ SHE SAID YES!!"; alertBox.classList.remove("hidden");
+      launchFireworks(); spawnPetals();
+    }
+  }
   const box=document.getElementById("dAns"); box.innerHTML="";
-  if(!d.answers?.length) box.textContent=d.openCount>0?"Opened (no answers submitted yet).":"Waiting for her...";
+  if(!ansLen) box.textContent=d.openCount>0?"Opened (waiting for her answers)...":"Waiting for her...";
   else d.answers.forEach(a=>{ const r=document.createElement("div"); r.className="ans-row"; const s1=document.createElement("span"); s1.textContent=a.questionText; const s2=document.createElement("strong"); s2.style.color=a.answer==="Yes"?"#34d399":"#fb7185"; s2.textContent=a.noDodges&&a.answer==="No"?`No (${a.noDodges} cries)`:a.answer; r.append(s1,s2); box.appendChild(r); });
+}
+function shareWaLink(){
+  if(!dData?.receiverUrl)return;
+  const msg=`Hey! I made a special HeartLock card for you 💌\nOpen it here: ${dData.receiverUrl}\n(Ask me for the secret 6-digit code when you are ready!)`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
 }
 async function genCode(){ if(!sSes)return; await fetch(`/api/proposals/${sSes.id}/new-code`,{method:"POST",headers:{"x-sender-token":sSes.token}}); loadDash(); }
 async function delCard(){ if(!sSes||!confirm("Delete forever?"))return; await fetch(`/api/proposals/${sSes.id}`,{method:"DELETE",headers:{"x-sender-token":sSes.token}}); resetSender(); }
-function resetSender(){ clearInterval(dTimer); sSes=null; dData=null; try{localStorage.removeItem(KEY);}catch{} if(mId)history.replaceState({},"","/"); document.getElementById("sDash").classList.add("hidden"); document.getElementById("sForm").classList.remove("hidden"); initQs(); setPill("Proposal App"); }
+function resetSender(){ clearInterval(dTimer); sSes=null; dData=null; try{localStorage.removeItem(KEY);}catch{} if(mId)history.replaceState({},"","/"); document.getElementById("sDash").classList.add("hidden"); document.getElementById("sForm").classList.remove("hidden"); document.getElementById("liveAlert").classList.add("hidden"); initQs(); setPill("Proposal App"); }
+
+/* RECEIVER FLOW */
 document.getElementById("otpIn").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,6));
 document.getElementById("otpIn").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
 async function initRec(){
@@ -307,19 +622,40 @@ async function initRec(){
   if(d.locked){ setPill("Locked","warn"); document.getElementById("gSub").textContent="Locked right now. Ask him for a new code."; document.getElementById("gForm").classList.add("hidden"); }
   else { setPill(`${d.attemptsLeft} Tries`,"ok"); document.getElementById("gSub").textContent="Enter the 6-digit code to unlock once."; }
 }
+
+function setupStageVisuals(d){
+  const st=document.getElementById("stageBox");
+  if(d.bgPhoto){ st.style.backgroundImage=`url(${d.bgPhoto})`; document.getElementById("skyRect").setAttribute("opacity","0"); document.getElementById("sunDisc").setAttribute("opacity","0"); document.getElementById("meadowHills").setAttribute("opacity","0"); }
+  else if(d.theme==="night"){ document.getElementById("skyRect").setAttribute("fill","url(#skyNight)"); document.getElementById("sunDisc").setAttribute("opacity","0"); document.getElementById("nightStars").setAttribute("opacity","1"); }
+  if(d.theme==="proposal"){ st.classList.add("kneel"); document.getElementById("roseHead").setAttribute("r","6"); }
+
+  if(d.boyPhoto && d.girlPhoto){
+    document.getElementById("svgScene").classList.add("hidden");
+    document.getElementById("photoArena").classList.remove("hidden");
+    document.getElementById("boyAvatarImg").src=d.boyPhoto;
+    document.getElementById("girlAvatarImg").src=d.girlPhoto;
+    document.getElementById("boyTag").textContent=d.senderName||"He";
+    document.getElementById("girlTag").textContent=d.crushName||"You";
+  }
+}
+
 async function unlock(){
   const otp=document.getElementById("otpIn").value.trim(), err=document.getElementById("uErr"); err.classList.add("hidden");
   const res=await fetch(`/api/proposals/${rId}/unlock`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({otp})}), d=await res.json();
   if(!res.ok){ err.textContent=d.error||"Wrong code"; err.classList.remove("hidden"); if(d.locked){setPill("Locked","warn");document.getElementById("gForm").classList.add("hidden");document.getElementById("gSub").textContent=d.error;} return; }
   uData=d; qi=0; answers=[]; setPill("One-Time View","ok");
   document.getElementById("soundToggle").classList.remove("hidden"); document.getElementById("rGate").classList.add("hidden");
-  document.getElementById("rStage").classList.remove("hidden"); document.getElementById("stageBox").classList.add("play");
-  const who=d.senderName||"He"; document.getElementById("stCap").textContent=`${who} is coming to give you a card...`; playTone("open");
-  setTimeout(()=>{ document.getElementById("stCap").textContent=`${who} brought a card for you!`; document.getElementById("openBtn").classList.remove("hidden"); setMood("talking","For you 💌"); setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),1400); },2500);
+  document.getElementById("rStage").classList.remove("hidden");
+  setupStageVisuals(d);
+  document.getElementById("stageBox").classList.add("play");
+  const who=d.senderName||"He"; document.getElementById("stCap").textContent=`${who} is coming to give you a card...`;
+  playTone("open"); startBgMusic();
+  setTimeout(()=>{ document.getElementById("stCap").textContent=`${who} brought a proposal for you!`; document.getElementById("openBtn").classList.remove("hidden"); setMood("talking","For you 💌"); setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),1400); },2500);
 }
 function openQ(){ document.getElementById("openBtn").classList.add("hidden"); document.getElementById("stCap").classList.add("hidden"); document.getElementById("rQs").classList.remove("hidden"); showQ(); }
 function playCurrentVoice(){ const q=uData.questions[qi]; document.getElementById("stageBox").classList.remove("dancing","crying"); playVoiceOrTts(q.voiceAudio,q.text,`Q${qi+1} 💌`); }
 function showQ(){ const q=uData.questions[qi]; dodges=0; document.getElementById("qCnt").textContent=`Question ${qi+1} of ${uData.questions.length}`; document.getElementById("qTxt").textContent=q.text; document.getElementById("rBan").classList.add("hidden"); document.getElementById("nBtn").style.transform="translate(0,0)"; document.getElementById("yBtn").disabled=false; document.getElementById("nBtn").disabled=false; playCurrentVoice(); }
+
 async function ans(val){
   const q=uData.questions[qi];
   if(val==="No"&&q.playfulNo&&dodges<2){
@@ -328,12 +664,20 @@ async function ans(val){
     const b=document.getElementById("rBan"); b.textContent=dodges===1?"He's crying! Repeat Question... 🥺":"Please don't say No! Repeat Question..."; b.classList.remove("hidden"); return;
   }
   document.getElementById("yBtn").disabled=true; document.getElementById("nBtn").disabled=true;
-  if(val==="Yes"){ playTone("happy"); setMood("dancing","YAY! ❤️🕺"); } else { playTone("sad"); setMood("crying","😢💔"); }
+  if(val==="Yes"){ playTone("happy"); setMood("dancing","YAY! ❤️🕺"); spawnPetals(); launchFireworks(); }
+  else { playTone("sad"); setMood("crying","😢💔"); }
   answers.push({questionText:q.text,answer:val,noDodges:dodges}); qi++;
-  if(qi<uData.questions.length) return setTimeout(showQ,val==="Yes"?1500:1100);
+  if(qi<uData.questions.length) return setTimeout(showQ,val==="Yes"?1700:1100);
   await fetch(`/api/proposals/${rId}/answers`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answerToken:uData.answerToken,answers})});
-  setTimeout(()=>{ setPill("Locked","warn"); document.getElementById("rQs").classList.add("hidden"); document.getElementById("rDone").classList.remove("hidden"); document.getElementById("doneT").textContent=val==="Yes"?"You made his day! 🎉❤️":"Thank you for being honest 💔"; const dn=document.getElementById("doneN"); if(uData.finalNote)dn.textContent=uData.finalNote; else dn.classList.add("hidden"); },val==="Yes"?1800:1100);
+  setTimeout(()=>{
+    stopBgMusic(); setPill("Locked","warn");
+    document.getElementById("rQs").classList.add("hidden"); document.getElementById("rDone").classList.remove("hidden");
+    document.getElementById("doneT").textContent=val==="Yes"?"You made his day! 🎉❤️":"Thank you for being honest 💔";
+    if(uData.memoryPhoto){ document.getElementById("doneMemImg").src=uData.memoryPhoto; document.getElementById("doneMem").classList.remove("hidden"); }
+    const dn=document.getElementById("doneN"); if(uData.finalNote)dn.textContent=uData.finalNote; else dn.classList.add("hidden");
+  },val==="Yes"?2000:1100);
 }
+
 if(rId)initRec(); else if(mId&&mTok){sSes={id:mId,token:mTok};openDash();} else {initQs(); try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.id&&s?.token){sSes=s;openDash();}}catch{}}
 </script>
 </body>
