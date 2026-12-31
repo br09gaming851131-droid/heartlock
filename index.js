@@ -93,12 +93,18 @@ function cleanImg(raw, maxLen = 280000) {
 
 function cleanQuestions(raw) {
   if (!Array.isArray(raw)) return [];
-  return raw.slice(0, 10).map((q, i) => ({
-    id: `q_${i + 1}`,
-    text: String(q?.text || "").trim().slice(0, 200),
-    playfulNo: Boolean(q?.playfulNo),
-    voiceAudio: typeof q?.voiceAudio === "string" && q.voiceAudio.startsWith("data:audio/") && q.voiceAudio.length <= 350000 ? q.voiceAudio : ""
-  })).filter((q) => q.text.length > 0);
+  return raw.slice(0, 10).map((q, i) => {
+    const opt1 = String(q?.opt1 ?? "Yes").trim().slice(0, 60) || "Yes";
+    const opt2 = q?.opt2 === undefined ? "No" : String(q.opt2).trim().slice(0, 60);
+    return {
+      id: `q_${i + 1}`,
+      text: String(q?.text || "").trim().slice(0, 200),
+      opt1,
+      opt2,
+      playfulNo: Boolean(q?.playfulNo && opt2),
+      voiceAudio: typeof q?.voiceAudio === "string" && q.voiceAudio.startsWith("data:audio/") && q.voiceAudio.length <= 350000 ? q.voiceAudio : ""
+    };
+  }).filter((q) => q.text.length > 0);
 }
 
 const ALLOWED_THEMES = new Set(["sunset", "proposal", "night"]);
@@ -245,7 +251,8 @@ app.post("/api/proposals/:id/answers", wrap(async (req, res) => {
     row.answers = Array.isArray(req.body?.answers)
       ? req.body.answers.slice(0, 15).map((a) => ({
           questionText: String(a?.questionText || "").slice(0, 200),
-          answer: a?.answer === "Yes" ? "Yes" : "No",
+          answer: String(a?.answer || "Yes").trim().slice(0, 80) || "Yes",
+          isPositive: a?.isPositive !== false,
           noDodges: Number(a?.noDodges || 0)
         }))
       : [];

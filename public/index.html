@@ -38,7 +38,9 @@
     .q-item { background:#170d1f; border:1px solid #452b57; border-radius:11px; padding:9px; margin-top:8px; }
     .q-top { display:flex; gap:8px; }
     .q-rem { width:auto; margin:0; padding:8px 10px; font-size:.78rem; background:#3a1f33; color:#fda4af; }
-    .q-chk { display:flex; align-items:center; gap:7px; font-size:.78rem; color:#f3b8d0; margin-top:7px; }
+    .q-opts { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:7px; }
+    .q-opts input { padding:8px 10px; font-size:.82rem; }
+    .q-chk { display:flex; align-items:center; gap:7px; font-size:.77rem; color:#f3b8d0; margin-top:7px; }
     .q-chk input { width:auto; }
     .rec-row { display:flex; align-items:center; gap:6px; margin-top:7px; flex-wrap:wrap; }
     .rec-btn { width:auto; margin:0; padding:5px 9px; font-size:.74rem; border-radius:8px; background:#2e1c3d; border:1px solid #6b438a; color:#f5d0fe; }
@@ -55,13 +57,11 @@
     .otp-in { text-align:center; font-size:1.45rem !important; letter-spacing:8px; font-weight:800; }
     .err { color:var(--danger); font-size:.84rem; margin-top:8px; }
 
-    /* CINEMATIC STAGE */
     .stage { border:1px solid #6b3d85; border-radius:18px; padding:8px; text-align:center; margin-bottom:12px; position:relative; overflow:hidden; background-size:cover; background-position:center; min-height:198px; }
     .stage-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(14,8,20,.65) 0%,rgba(14,8,20,.1) 55%); pointer-events:none; }
     .stage-inner { position:relative; z-index:2; }
     .stage svg { width:100%; max-width:410px; height:172px; display:block; margin:0 auto; }
 
-    /* PHOTO ACTORS MODE */
     .photo-arena { position:relative; height:158px; display:flex; align-items:flex-end; justify-content:space-between; padding:12px 24px 16px; }
     .p-actor { display:flex; flex-direction:column; align-items:center; transition:transform 2.2s ease-in-out; position:relative; }
     .p-actor img { width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #fde68a; box-shadow:0 8px 24px rgba(0,0,0,.55); background:#211329; }
@@ -73,7 +73,7 @@
     .play .p-card-fly { opacity:1; transform:translateX(6px) scale(1.15); }
     .talking .p-bubble { opacity:1; }
     .talking .p-boy img { box-shadow:0 0 0 4px rgba(255,77,141,.55),0 8px 24px rgba(0,0,0,.55); }
-    .dancing .p-boy, .dancing .p-girl { animation:pDance .48s ease-in-out infinite; }
+    .dancing .p-boy { animation:pDance .48s ease-in-out infinite; }
     .crying .p-boy { animation:pCry .45s ease-in-out infinite; }
     .crying .p-tear { opacity:1; animation:tearDrop .8s linear infinite; }
     @keyframes pDance { 0%,100%{transform:translateX(88px) translateY(0)} 50%{transform:translateX(88px) translateY(-14px)} }
@@ -82,7 +82,6 @@
     @keyframes pCry { 0%,100%{transform:translateX(88px) rotate(-3deg)} 50%{transform:translateX(88px) rotate(3deg)} }
     @keyframes tearDrop { 0%{transform:translateY(0);opacity:1} 100%{transform:translateY(22px);opacity:0} }
 
-    /* SVG CHARACTERS ANIMATIONS */
     .play #boyGrp { animation:svgWalk 2.4s ease-in-out forwards; }
     .play #boyTilt { animation:svgBob .36s ease-in-out 6; }
     .play #propCard { animation:cardGive .9s ease-out 2.2s forwards; }
@@ -115,9 +114,9 @@
     .banner { margin:8px 0 0; padding:7px 10px; border-radius:9px; background:rgba(251,191,36,.16); border:1px solid rgba(251,191,36,.4); color:#fde68a; font-size:.82rem; font-weight:600; }
     .q-txt { font-size:1.18rem; font-weight:700; margin:10px 0; line-height:1.35; }
     .replay-btn { width:auto; margin:0 auto 10px; padding:5px 12px; font-size:.76rem; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.18); color:#ffd6e7; display:inline-block; }
-    .arena { display:flex; justify-content:center; gap:12px; min-height:56px; align-items:center; }
-    .yes-b { width:120px; margin:0; }
-    .no-b { width:105px; margin:0; background:#332042; border:1px solid #5c3d75; transition:transform .22s ease; }
+    .arena { display:flex; justify-content:center; gap:10px; min-height:56px; align-items:center; flex-wrap:wrap; }
+    .yes-b { width:auto; min-width:120px; max-width:210px; padding:11px 16px; margin:0; }
+    .no-b { width:auto; min-width:105px; max-width:190px; padding:11px 16px; margin:0; background:#332042; border:1px solid #5c3d75; transition:transform .22s ease; }
     .note { margin-top:12px; padding:12px; border-radius:10px; background:rgba(20,11,26,.75); white-space:pre-wrap; text-align:left; font-size:.94rem; }
     .mem-polaroid { margin-top:12px; background:#fff; color:#1f1226; padding:8px 8px 14px; border-radius:12px; box-shadow:0 10px 28px rgba(0,0,0,.45); }
     .mem-polaroid img { width:100%; max-height:240px; object-fit:cover; border-radius:8px; display:block; }
@@ -136,11 +135,10 @@
     </div>
   </div>
 
-  <!-- SENDER VIEW -->
   <div id="senderView">
     <div id="sForm">
       <h2>Create Proposal Card</h2>
-      <p class="sub">Upload your own Boy, Girl & Sunset Background photos (or use the Golden Meadow look!), add voice & shayari!</p>
+      <p class="sub">Write your questions AND customize the answer buttons yourself (or clear Answer 2 to remove No)!</p>
 
       <div class="row2">
         <div><label>Your Name</label><input id="sName" type="text" maxlength="50" placeholder="Sahil" /></div>
@@ -177,9 +175,9 @@
         </div>
       </div>
 
-      <label>Personal Questions</label>
+      <label>Personal Questions & Custom Answers</label>
       <div id="qList"></div>
-      <button class="sec" type="button" onclick="addQ('',false)">+ Add Question</button>
+      <button class="sec" type="button" onclick="addQ('',false,'Yes','No')">+ Add Question</button>
 
       <label>Final Message</label>
       <textarea id="fNote" maxlength="1000" placeholder="Write something straight from your heart..."></textarea>
@@ -215,7 +213,6 @@
     </div>
   </div>
 
-  <!-- RECEIVER VIEW -->
   <div id="receiverView" class="hidden">
     <div id="rGate">
       <h2 id="gTitle">Special Proposal Card</h2>
@@ -231,7 +228,6 @@
       <div class="stage" id="stageBox">
         <div class="stage-overlay"></div>
         <div class="stage-inner">
-          <!-- PHOTO ACTORS (shown if user uploaded boy & girl photos) -->
           <div id="photoArena" class="photo-arena hidden">
             <div class="p-actor p-boy">
               <div class="p-bubble" id="pBubble">Asking... 💌</div>
@@ -246,7 +242,6 @@
             </div>
           </div>
 
-          <!-- ILLUSTRATED GOLDEN-HOUR SVG SCENE (NO STICK FIGURES!) -->
           <svg id="svgScene" viewBox="0 0 360 172" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="skySun" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="55%" stop-color="#fde68a"/><stop offset="100%" stop-color="#fb923c"/></linearGradient>
@@ -261,22 +256,16 @@
               <path d="M0 112 Q100 92 210 110 T360 104 L360 172 L0 172 Z" fill="url(#hill1)"/>
               <path d="M0 128 Q140 112 250 126 T360 122 L360 172 L0 172 Z" fill="url(#hill2)"/>
             </g>
-
             <g id="svgHearts">
               <path d="M214 54 C214 48,204 48,204 55 C204 62,214 67,214 67 C214 67,224 62,224 55 C224 48,214 48,214 54 Z" fill="#ff3b7f"/>
               <path d="M236 38 C236 34,230 34,230 39 C230 43,236 47,236 47 C236 47,242 43,242 39 C242 34,236 34,236 38 Z" fill="#ff85b3"/>
             </g>
-
-            <!-- ILLUSTRATED GIRL (White floral dupatta, long dark hair, sunset lit) -->
             <g id="girlGrp">
               <ellipse cx="282" cy="154" rx="22" ry="5" fill="rgba(0,0,0,.25)"/>
-              <!-- Long Flowing Hair -->
               <path d="M262 66 C252 80,254 114,262 124 L302 124 C310 112,312 78,300 66 Z" fill="#2b1610"/>
-              <!-- Kurti + Floral White Dupatta -->
               <path d="M262 104 C264 94,300 94,302 104 L309 152 L255 152 Z" fill="#f5efe6"/>
               <path d="M263 106 L278 152 L292 152 L301 106" fill="#ebe1d5" opacity=".7"/>
               <circle cx="272" cy="122" r="2.2" fill="#2d2024"/><circle cx="289" cy="118" r="2" fill="#2d2024"/><circle cx="281" cy="136" r="2.3" fill="#2d2024"/><circle cx="295" cy="138" r="2" fill="#2d2024"/>
-              <!-- Neck & Face -->
               <rect x="277" y="90" width="10" height="10" rx="4" fill="#f2bfa8"/>
               <ellipse cx="282" cy="76" rx="15" ry="17" fill="#f7c8b2"/>
               <path d="M266 72 C268 54,297 54,298 72 C292 63,273 63,266 72 Z" fill="#2b1610"/>
@@ -285,8 +274,6 @@
               <ellipse cx="291" cy="80" rx="3" ry="1.6" fill="#fb7185" opacity=".45"/>
               <path d="M277 83 Q282 88 287 83" stroke="#be4b68" stroke-width="1.8" fill="none" stroke-linecap="round"/>
             </g>
-
-            <!-- ILLUSTRATED BOY (Beige linen shirt, messy hair, holding rose + card) -->
             <g id="boyGrp"><g id="boyTilt">
               <g id="svgBubble" style="opacity:0;transition:opacity .22s;">
                 <rect x="38" y="14" width="90" height="27" rx="10" fill="#fff0f6" stroke="#ff4d8d" stroke-width="1.6"/>
@@ -294,25 +281,20 @@
                 <text id="svgBubbleTxt" x="83" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="#b91c5c">Asking... 💌</text>
               </g>
               <ellipse cx="80" cy="154" rx="22" ry="5" fill="rgba(0,0,0,.25)"/>
-              <!-- Trousers & Beige Linen Shirt -->
               <path d="M64 134 L77 134 L77 154 L63 154 Z" fill="#2b303a"/>
               <path d="M83 134 L96 134 L97 154 L83 154 Z" fill="#2b303a"/>
               <path d="M58 102 C60 92,100 92,102 102 L100 138 L60 138 Z" fill="#dcd0c0"/>
               <path d="M73 94 L80 104 L87 94" fill="none" stroke="#b09f89" stroke-width="1.8"/>
-              <!-- Sculpted Arm Holding Card + Rose -->
               <path d="M97 104 C108 104,114 112,112 117 C106 118,98 114,94 111 Z" fill="#d4c5b2"/>
               <g id="propCard">
                 <rect x="106" y="102" width="23" height="17" rx="3.5" fill="#fff0f6" stroke="#ff3b7f" stroke-width="1.8"/>
                 <path d="M106 104 L117.5 112 L129 104" fill="none" stroke="#ff3b7f" stroke-width="1.4"/>
                 <circle id="roseHead" cx="109" cy="100" r="4.5" fill="#e11d48"/>
               </g>
-              <!-- Neck & Face -->
               <rect x="75" y="89" width="10" height="9" rx="4" fill="#e8b49a"/>
               <ellipse cx="80" cy="74" rx="15" ry="17" fill="#f2bfa4"/>
-              <!-- Tousled Dark Hair -->
               <path d="M63 72 C62 52,98 50,97 72 C92 61,72 60,63 72 Z" fill="#24150e"/>
               <path d="M66 60 Q78 49 92 58" stroke="#3b2317" stroke-width="3" fill="none" stroke-linecap="round"/>
-
               <g id="faceNorm">
                 <circle cx="75" cy="74" r="1.9" fill="#1f120e"/><circle cx="86" cy="74" r="1.9" fill="#1f120e"/>
                 <ellipse id="svgMouth" cx="81" cy="82" rx="3.2" ry="1.8" fill="#a8324c"/>
@@ -332,7 +314,6 @@
               </g>
             </g></g>
           </svg>
-
           <div id="stCap" style="margin:6px 0 2px;font-size:.9rem;font-weight:700;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.7);">He is coming to you...</div>
           <button id="openBtn" class="hidden" onclick="openQ()">Open Proposal Card 💌</button>
         </div>
@@ -345,7 +326,7 @@
         <div id="rBan" class="banner hidden"></div>
         <div id="qTxt" class="q-txt"></div>
         <button class="replay-btn" type="button" onclick="playCurrentVoice()">🔊 Hear Again</button>
-        <div class="arena"><button class="yes-b" id="yBtn" onclick="ans('Yes')">Yes ❤️</button><button class="no-b" id="nBtn" onclick="ans('No')">No</button></div>
+        <div class="arena"><button class="yes-b" id="yBtn" onclick="ans(1)">Yes</button><button class="no-b" id="nBtn" onclick="ans(2)">No</button></div>
       </div>
     </div>
 
@@ -380,7 +361,6 @@ async function cp(txt,btn){
   }catch{ alert(txt); }
 }
 
-/* COMPRESS GALLERY PHOTOS */
 function pickImg(inp, key, maxW){
   const f=inp.files?.[0]; if(!f)return;
   const r=new FileReader();
@@ -400,118 +380,60 @@ function pickImg(inp, key, maxW){
   r.readAsDataURL(f);
 }
 
-/* SHAYARI & ROMANTIC PRESETS */
 const PRESETS={
-  filmy:{ qs:[["Do you remember our very first conversation?",false],["Do you smile whenever my message pops up?",false],["Do you love me?",true]], note:"You are the best chapter of my life. No matter what, I just wanted you to know how special you are to me ❤️" },
-  shayari:{ qs:[["Kya tumhe bhi meri baatein yaad aati hain?",false],["Kya main tumhari zindagi ka hamesha hissa ban sakta hoon?",false],["Do you love me?",true]], note:"Na chaand chahiye na sitaare chahiye,\nBas har mod par tera saath aur pyari si muskaan chahiye ❤️✨" },
-  cute:{ qs:[["Sach batana, kya main thoda sa cute hoon?",false],["Kya mere saath momos/coffee pe chalogi?",false],["Do you love me?",true]], note:"Ab Yes bol hi diya hai toh party kab de rahi ho? 😄❤️" }
+  filmy:{ qs:[["Do you remember our very first conversation?",false,"Haan bilkul ❤️","Bhool gayi"], ["Do you smile whenever my message pops up?",false,"Hamesha 😊","Nahi toh"], ["Do you love me?",true,"Yes, I love you ❤️","No"]], note:"You are the best chapter of my life. Just wanted you to know how special you are to me ❤️" },
+  shayari:{ qs:[["Kya tumhe bhi meri baatein yaad aati hain?",false,"Bahut zyada ❤️","Kabhi nahi"], ["Kya main tumhari zindagi ka hamesha hissa ban sakta hoon?",false,"Haan hamesha ✨","No"], ["Do you love me?",true,"Haan meri jaan ❤️","No"]], note:"Na chaand chahiye na sitaare chahiye,\nBas har mod par tera saath aur pyari si muskaan chahiye ❤️✨" },
+  cute:{ qs:[["Sach batana, kya main thoda sa cute hoon?",false,"Bahut zyada 😍","Bilkul nahi"], ["Kya mere saath coffee pe chalogi?",false,"Chalo abhi ☕","Baad mein"], ["Do you love me?",true,"Yes ❤️","No"]], note:"Ab haan bol hi diya hai toh treat kab de rahi ho? 😄❤️" }
 };
 function applyPreset(){
   const v=document.getElementById("presetSel").value;
   if(!PRESETS[v])return;
   document.getElementById("qList").innerHTML="";
-  PRESETS[v].qs.forEach(([t,p])=>addQ(t,p));
+  PRESETS[v].qs.forEach(([t,p,o1,o2])=>addQ(t,p,o1,o2));
   document.getElementById("fNote").value=PRESETS[v].note;
 }
 
-/* ROMANTIC PIANO & SOUND EFFECTS */
-function ensureAudio(){
-  audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==="suspended") audioCtx.resume();
-}
+function ensureAudio(){ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }
 function playPianoNote(freq, dur=0.7, vol=0.035, type="sine"){
   if(!soundOn)return;
   try{
     ensureAudio();
     const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
     o.type=type; o.frequency.setValueAtTime(freq,now);
-    g.gain.setValueAtTime(0.001,now);
-    g.gain.exponentialRampToValueAtTime(vol,now+0.04);
-    g.gain.exponentialRampToValueAtTime(0.0008,now+dur);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(now); o.stop(now+dur+0.05);
+    g.gain.setValueAtTime(0.001,now); g.gain.exponentialRampToValueAtTime(vol,now+0.04); g.gain.exponentialRampToValueAtTime(0.0008,now+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now+dur+0.05);
   }catch{}
 }
 const BG_NOTES=[440,523.25,659.25,523.25, 349.23,440,523.25,440, 392,493.88,587.33,493.88, 329.63,392,493.88,392];
 let bgIdx=0;
-function startBgMusic(){
-  clearInterval(bgTimer);
-  bgTimer=setInterval(()=>{ if(soundOn){ playPianoNote(BG_NOTES[bgIdx%BG_NOTES.length],0.85,0.024,"sine"); bgIdx++; } }, 460);
-}
+function startBgMusic(){ clearInterval(bgTimer); bgTimer=setInterval(()=>{ if(soundOn){ playPianoNote(BG_NOTES[bgIdx%BG_NOTES.length],0.85,0.024,"sine"); bgIdx++; } },460); }
 function stopBgMusic(){ clearInterval(bgTimer); }
-function playTone(type){
-  if(!soundOn)return;
-  const arr=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784];
-  arr.forEach((f,i)=>setTimeout(()=>playPianoNote(f,0.45,0.09,type==="sad"?"triangle":"sine"),i*110));
-}
+function playTone(type){ if(!soundOn)return; const arr=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784]; arr.forEach((f,i)=>setTimeout(()=>playPianoNote(f,0.45,0.09,type==="sad"?"triangle":"sine"),i*110)); }
+function toggleSound(){ soundOn=!soundOn; document.getElementById("soundToggle").textContent=soundOn?"🔊 Music ON":"🔇 Muted"; if(!soundOn) stopAllAudio(); }
+function stopAllAudio(){ if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} } if("speechSynthesis" in window) try{speechSynthesis.cancel();}catch{} clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); }
 
-function toggleSound(){
-  soundOn=!soundOn;
-  document.getElementById("soundToggle").textContent=soundOn?"🔊 Music ON":"🔇 Muted";
-  if(!soundOn) stopAllAudio();
-}
-function stopAllAudio(){
-  if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} }
-  if("speechSynthesis" in window) try{speechSynthesis.cancel();}catch{}
-  clearTimeout(talkTimer);
-  document.getElementById("stageBox").classList.remove("talking");
-}
-
-/* FIREWORKS + ROSE PETALS */
 function spawnPetals(){
   const icons=["🌸","🌹","✨","💖"];
-  for(let i=0;i<22;i++){
-    setTimeout(()=>{
-      const p=document.createElement("div"); p.className="petal";
-      p.textContent=icons[i%icons.length];
-      p.style.left=Math.random()*96+"vw";
-      p.style.animationDuration=(2.4+Math.random()*2)+"s";
-      document.body.appendChild(p);
-      setTimeout(()=>p.remove(),4500);
-    }, i*90);
-  }
+  for(let i=0;i<22;i++) setTimeout(()=>{ const p=document.createElement("div"); p.className="petal"; p.textContent=icons[i%icons.length]; p.style.left=Math.random()*96+"vw"; p.style.animationDuration=(2.4+Math.random()*2)+"s"; document.body.appendChild(p); setTimeout(()=>p.remove(),4500); }, i*90);
 }
 function launchFireworks(){
-  const c=document.getElementById("fxCanvas"), ctx=c.getContext("2d");
-  c.width=innerWidth; c.height=innerHeight;
+  const c=document.getElementById("fxCanvas"), ctx=c.getContext("2d"); c.width=innerWidth; c.height=innerHeight;
   const pts=[], cols=["#ff4d8d","#fde68a","#34d399","#60a5fa","#f472b6"];
-  for(let b=0;b<4;b++){
-    const cx=(0.2+Math.random()*0.6)*c.width, cy=(0.18+Math.random()*0.35)*c.height;
-    for(let i=0;i<28;i++){
-      const a=Math.random()*Math.PI*2, sp=2+Math.random()*4.5;
-      pts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:cols[i%cols.length],life:55});
-    }
-  }
-  function tick(){
-    ctx.clearRect(0,0,c.width,c.height);
-    let alive=0;
-    pts.forEach(p=>{
-      if(p.life<=0)return; alive++;
-      p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.life--;
-      ctx.globalAlpha=p.life/55; ctx.fillStyle=p.col;
-      ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill();
-    });
-    if(alive>0) requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height);
-  }
+  for(let b=0;b<4;b++){ const cx=(0.2+Math.random()*0.6)*c.width, cy=(0.18+Math.random()*0.35)*c.height; for(let i=0;i<28;i++){ const a=Math.random()*Math.PI*2, sp=2+Math.random()*4.5; pts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,col:cols[i%cols.length],life:55}); } }
+  function tick(){ ctx.clearRect(0,0,c.width,c.height); let alive=0; pts.forEach(p=>{ if(p.life<=0)return; alive++; p.x+=p.vx; p.y+=p.vy; p.vy+=0.08; p.life--; ctx.globalAlpha=p.life/55; ctx.fillStyle=p.col; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }); if(alive>0)requestAnimationFrame(tick); else ctx.clearRect(0,0,c.width,c.height); }
   tick();
 }
 
 function setMood(mood,lbl){
-  const st=document.getElementById("stageBox");
-  st.classList.remove("talking","dancing","crying"); void st.offsetWidth;
-  if(lbl){
-    document.getElementById("svgBubbleTxt").textContent=lbl;
-    document.getElementById("pBubble").textContent=lbl;
-  }
+  const st=document.getElementById("stageBox"); st.classList.remove("talking","dancing","crying"); void st.offsetWidth;
+  if(lbl){ document.getElementById("svgBubbleTxt").textContent=lbl; document.getElementById("pBubble").textContent=lbl; }
   if(mood) st.classList.add(mood);
 }
 function speakNatural(text,lbl="Asking... 💌"){
-  stopAllAudio(); setMood("talking",lbl);
-  talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),3200);
+  stopAllAudio(); setMood("talking",lbl); talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),3200);
   if(!soundOn||!("speechSynthesis" in window))return;
   try{
-    const u=new SpeechSynthesisUtterance(text), hi=/[\u0900-\u097F]/.test(text);
-    u.lang=hi?"hi-IN":"en-IN"; u.rate=1; u.pitch=1;
+    const u=new SpeechSynthesisUtterance(text), hi=/[\u0900-\u097F]/.test(text); u.lang=hi?"hi-IN":"en-IN"; u.rate=1; u.pitch=1;
     const vs=loadedVoices.length?loadedVoices:speechSynthesis.getVoices(), lp=hi?"hi":"en";
     const best=vs.find(v=>v.lang.toLowerCase().startsWith(lp)&&/google|natural|online|neural/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(lp));
     if(best) u.voice=best;
@@ -521,19 +443,16 @@ function speakNatural(text,lbl="Asking... 💌"){
 }
 function playVoiceOrTts(aud,txt,lbl){
   stopAllAudio();
-  if(soundOn&&aud){
-    setMood("talking",lbl);
-    try{ activeAudio=new Audio(aud); activeAudio.onended=()=>document.getElementById("stageBox").classList.remove("talking"); activeAudio.onerror=()=>speakNatural(txt,lbl); activeAudio.play().catch(()=>speakNatural(txt,lbl)); return; }catch{}
-  }
+  if(soundOn&&aud){ setMood("talking",lbl); try{ activeAudio=new Audio(aud); activeAudio.onended=()=>document.getElementById("stageBox").classList.remove("talking"); activeAudio.onerror=()=>speakNatural(txt,lbl); activeAudio.play().catch(()=>speakNatural(txt,lbl)); return; }catch{} }
   speakNatural(txt,lbl);
 }
 
-/* SENDER BUILDER */
-function addQ(txt="",play=false){
+function addQ(txt="",play=false,o1="Yes",o2="No"){
   const list=document.getElementById("qList"); if(list.children.length>=10)return;
   const d=document.createElement("div"); d.className="q-item";
-  d.innerHTML=`<div class="q-top"><input type="text" maxlength="200" placeholder="Question..."><button type="button" class="q-rem">X</button></div><label class="q-chk"><input type="checkbox"><span>Playful 'No' (cries, dodges 2 times & repeats)</span></label><div class="rec-row"><button type="button" class="rec-btn rec-go">🎤 Record My Voice</button><button type="button" class="rec-btn rec-play hidden">▶ Play</button><button type="button" class="rec-btn rec-del hidden">🗑</button><span class="rec-st" style="font-size:.72rem;color:#cbb1db"></span></div>`;
-  d.querySelector('input[type="text"]').value=txt; d.querySelector('input[type="checkbox"]').checked=play;
+  d.innerHTML=`<div class="q-top"><input class="q-qt" type="text" maxlength="200" placeholder="Write your question..."><button type="button" class="q-rem">X</button></div><div class="q-opts"><input class="q-o1" type="text" maxlength="60" placeholder="Answer 1 (e.g. Yes)"><input class="q-o2" type="text" maxlength="60" placeholder="Answer 2 (blank = hide No)"></div><label class="q-chk"><input type="checkbox"><span>Playful Answer 2 (cries, dodges 2x & repeats)</span></label><div class="rec-row"><button type="button" class="rec-btn rec-go">🎤 Record My Voice</button><button type="button" class="rec-btn rec-play hidden">▶ Play</button><button type="button" class="rec-btn rec-del hidden">🗑</button><span class="rec-st" style="font-size:.72rem;color:#cbb1db"></span></div>`;
+  d.querySelector('.q-qt').value=txt; d.querySelector('.q-o1').value=o1; d.querySelector('.q-o2').value=o2;
+  d.querySelector('input[type="checkbox"]').checked=play;
   d.querySelector('.q-rem').onclick=()=>{ if(list.children.length>1)d.remove(); }; d.dataset.audio="";
   const go=d.querySelector(".rec-go"),pl=d.querySelector(".rec-play"),dl=d.querySelector(".rec-del"),st=d.querySelector(".rec-st");
   let mr=null,ch=[],tm=null;
@@ -543,11 +462,7 @@ function addQ(txt="",play=false){
     try{
       const stream=await navigator.mediaDevices.getUserMedia({audio:true}); ch=[]; mr=new MediaRecorder(stream);
       mr.ondataavailable=e=>{if(e.data.size>0)ch.push(e.data);};
-      mr.onstop=()=>{
-        stream.getTracks().forEach(t=>t.stop()); clearTimeout(tm); go.classList.remove("recording"); go.textContent="🎤 Re-record";
-        const r=new FileReader(); r.onloadend=()=>{ if(r.result.length>340000)return alert("Keep under 8s!"); d.dataset.audio=r.result; pl.classList.remove("hidden"); dl.classList.remove("hidden"); st.textContent="Saved!"; };
-        r.readAsDataURL(new Blob(ch,{type:mr.mimeType||"audio/webm"}));
-      };
+      mr.onstop=()=>{ stream.getTracks().forEach(t=>t.stop()); clearTimeout(tm); go.classList.remove("recording"); go.textContent="🎤 Re-record"; const r=new FileReader(); r.onloadend=()=>{ if(r.result.length>340000)return alert("Keep under 8s!"); d.dataset.audio=r.result; pl.classList.remove("hidden"); dl.classList.remove("hidden"); st.textContent="Saved!"; }; r.readAsDataURL(new Blob(ch,{type:mr.mimeType||"audio/webm"})); };
       mr.start(); go.classList.add("recording"); go.textContent="⏹ Stop"; st.textContent="Speak...";
       tm=setTimeout(()=>{if(mr?.state==="recording")mr.stop();},8000);
     }catch{ alert("Allow Microphone permission."); }
@@ -556,12 +471,18 @@ function addQ(txt="",play=false){
   dl.onclick=()=>{ d.dataset.audio=""; pl.classList.add("hidden"); dl.classList.add("hidden"); go.textContent="🎤 Record My Voice"; st.textContent=""; };
   list.appendChild(d);
 }
-function initQs(){ document.getElementById("qList").innerHTML=""; addQ("Do you remember our first talk?",false); addQ("Do you like spending time with me?",false); addQ("Do you love me?",true); }
+function initQs(){ document.getElementById("qList").innerHTML=""; addQ("Do you remember our first talk?",false,"Haan bilkul ❤️","No"); addQ("Do you like spending time with me?",false,"Yes ❤️","No"); addQ("Do you love me?",true,"Yes ❤️","No"); }
 
 async function createCard(){
   const senderName=document.getElementById("sName").value.trim(), crushName=document.getElementById("cName").value.trim();
   const finalNote=document.getElementById("fNote").value.trim(), theme=document.getElementById("themeSel").value;
-  const questions=[...document.querySelectorAll("#qList .q-item")].map(x=>({text:x.querySelector('input[type="text"]').value.trim(),playfulNo:x.querySelector('input[type="checkbox"]').checked,voiceAudio:x.dataset.audio||""})).filter(q=>q.text);
+  const questions=[...document.querySelectorAll("#qList .q-item")].map(x=>({
+    text:x.querySelector('.q-qt').value.trim(),
+    opt1:x.querySelector('.q-o1').value.trim()||"Yes",
+    opt2:x.querySelector('.q-o2').value.trim(),
+    playfulNo:x.querySelector('input[type="checkbox"]').checked,
+    voiceAudio:x.dataset.audio||""
+  })).filter(q=>q.text);
   const err=document.getElementById("cErr"); err.classList.add("hidden");
   if(!questions.length){ err.textContent="Add at least 1 question."; err.classList.remove("hidden"); return; }
   const b=document.getElementById("cBtn"); b.disabled=true; b.textContent="Creating...";
@@ -593,25 +514,20 @@ async function loadDash(){
   const ansLen=d.answers?.length||0;
   if(ansLen>0 && ansLen!==prevAnsLen){
     prevAnsLen=ansLen;
-    if(d.answers[ansLen-1]?.answer==="Yes"){
-      alertBox.textContent="🎉❤️ SHE SAID YES!!"; alertBox.classList.remove("hidden");
+    if(d.answers[ansLen-1]?.isPositive!==false && d.answers[ansLen-1]?.answer!=="No"){
+      alertBox.textContent="🎉❤️ SHE ANSWERED: " + d.answers[ansLen-1].answer; alertBox.classList.remove("hidden");
       launchFireworks(); spawnPetals();
     }
   }
   const box=document.getElementById("dAns"); box.innerHTML="";
   if(!ansLen) box.textContent=d.openCount>0?"Opened (waiting for her answers)...":"Waiting for her...";
-  else d.answers.forEach(a=>{ const r=document.createElement("div"); r.className="ans-row"; const s1=document.createElement("span"); s1.textContent=a.questionText; const s2=document.createElement("strong"); s2.style.color=a.answer==="Yes"?"#34d399":"#fb7185"; s2.textContent=a.noDodges&&a.answer==="No"?`No (${a.noDodges} cries)`:a.answer; r.append(s1,s2); box.appendChild(r); });
+  else d.answers.forEach(a=>{ const r=document.createElement("div"); r.className="ans-row"; const s1=document.createElement("span"); s1.textContent=a.questionText; const s2=document.createElement("strong"); const pos=a.isPositive!==false&&a.answer!=="No"; s2.style.color=pos?"#34d399":"#fb7185"; s2.textContent=a.noDodges&&!pos?`${a.answer} (${a.noDodges} cries)`:a.answer; r.append(s1,s2); box.appendChild(r); });
 }
-function shareWaLink(){
-  if(!dData?.receiverUrl)return;
-  const msg=`Hey! I made a special HeartLock card for you 💌\nOpen it here: ${dData.receiverUrl}\n(Ask me for the secret 6-digit code when you are ready!)`;
-  window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
-}
+function shareWaLink(){ if(!dData?.receiverUrl)return; const msg=`Hey! I made a special HeartLock card for you 💌\nOpen it here: ${dData.receiverUrl}\n(Ask me for the secret 6-digit code when you are ready!)`; window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank"); }
 async function genCode(){ if(!sSes)return; await fetch(`/api/proposals/${sSes.id}/new-code`,{method:"POST",headers:{"x-sender-token":sSes.token}}); loadDash(); }
 async function delCard(){ if(!sSes||!confirm("Delete forever?"))return; await fetch(`/api/proposals/${sSes.id}`,{method:"DELETE",headers:{"x-sender-token":sSes.token}}); resetSender(); }
 function resetSender(){ clearInterval(dTimer); sSes=null; dData=null; try{localStorage.removeItem(KEY);}catch{} if(mId)history.replaceState({},"","/"); document.getElementById("sDash").classList.add("hidden"); document.getElementById("sForm").classList.remove("hidden"); document.getElementById("liveAlert").classList.add("hidden"); initQs(); setPill("Proposal App"); }
 
-/* RECEIVER FLOW */
 document.getElementById("otpIn").addEventListener("input",e=>e.target.value=e.target.value.replace(/\D/g,"").slice(0,6));
 document.getElementById("otpIn").addEventListener("keydown",e=>{if(e.key==="Enter")unlock();});
 async function initRec(){
@@ -628,14 +544,10 @@ function setupStageVisuals(d){
   if(d.bgPhoto){ st.style.backgroundImage=`url(${d.bgPhoto})`; document.getElementById("skyRect").setAttribute("opacity","0"); document.getElementById("sunDisc").setAttribute("opacity","0"); document.getElementById("meadowHills").setAttribute("opacity","0"); }
   else if(d.theme==="night"){ document.getElementById("skyRect").setAttribute("fill","url(#skyNight)"); document.getElementById("sunDisc").setAttribute("opacity","0"); document.getElementById("nightStars").setAttribute("opacity","1"); }
   if(d.theme==="proposal"){ st.classList.add("kneel"); document.getElementById("roseHead").setAttribute("r","6"); }
-
   if(d.boyPhoto && d.girlPhoto){
-    document.getElementById("svgScene").classList.add("hidden");
-    document.getElementById("photoArena").classList.remove("hidden");
-    document.getElementById("boyAvatarImg").src=d.boyPhoto;
-    document.getElementById("girlAvatarImg").src=d.girlPhoto;
-    document.getElementById("boyTag").textContent=d.senderName||"He";
-    document.getElementById("girlTag").textContent=d.crushName||"You";
+    document.getElementById("svgScene").classList.add("hidden"); document.getElementById("photoArena").classList.remove("hidden");
+    document.getElementById("boyAvatarImg").src=d.boyPhoto; document.getElementById("girlAvatarImg").src=d.girlPhoto;
+    document.getElementById("boyTag").textContent=d.senderName||"He"; document.getElementById("girlTag").textContent=d.crushName||"You";
   }
 }
 
@@ -654,28 +566,42 @@ async function unlock(){
 }
 function openQ(){ document.getElementById("openBtn").classList.add("hidden"); document.getElementById("stCap").classList.add("hidden"); document.getElementById("rQs").classList.remove("hidden"); showQ(); }
 function playCurrentVoice(){ const q=uData.questions[qi]; document.getElementById("stageBox").classList.remove("dancing","crying"); playVoiceOrTts(q.voiceAudio,q.text,`Q${qi+1} 💌`); }
-function showQ(){ const q=uData.questions[qi]; dodges=0; document.getElementById("qCnt").textContent=`Question ${qi+1} of ${uData.questions.length}`; document.getElementById("qTxt").textContent=q.text; document.getElementById("rBan").classList.add("hidden"); document.getElementById("nBtn").style.transform="translate(0,0)"; document.getElementById("yBtn").disabled=false; document.getElementById("nBtn").disabled=false; playCurrentVoice(); }
 
-async function ans(val){
+function showQ(){
+  const q=uData.questions[qi]; dodges=0;
+  document.getElementById("qCnt").textContent=`Question ${qi+1} of ${uData.questions.length}`;
+  document.getElementById("qTxt").textContent=q.text;
+  document.getElementById("rBan").classList.add("hidden");
+  const yb=document.getElementById("yBtn"), nb=document.getElementById("nBtn");
+  yb.textContent=q.opt1||"Yes"; yb.disabled=false;
+  if(q.opt2){ nb.textContent=q.opt2; nb.classList.remove("hidden"); nb.style.transform="translate(0,0)"; nb.disabled=false; }
+  else { nb.classList.add("hidden"); }
+  playCurrentVoice();
+}
+
+async function ans(slot){
   const q=uData.questions[qi];
-  if(val==="No"&&q.playfulNo&&dodges<2){
+  const chosen=slot===1?(q.opt1||"Yes"):(q.opt2||"No");
+  if(slot===2 && q.playfulNo && dodges<2){
     dodges++; playTone("sad"); setMood("crying",dodges===1?"Please? 😭":"Ek baar aur? 😭");
     document.getElementById("nBtn").style.transform=dodges===1?"translate(44px,-16px)":"translate(-48px,14px)";
-    const b=document.getElementById("rBan"); b.textContent=dodges===1?"He's crying! Repeat Question... 🥺":"Please don't say No! Repeat Question..."; b.classList.remove("hidden"); return;
+    const b=document.getElementById("rBan"); b.textContent=dodges===1?"He's crying! Repeat Question... 🥺":"Ek baar aur soch lo! Repeat Question..."; b.classList.remove("hidden"); return;
   }
+  const looksNegative=slot===2 && (q.playfulNo || /\b(no|nahi|naa|never|nope)\b/i.test(chosen));
+  const isPositive=!looksNegative;
   document.getElementById("yBtn").disabled=true; document.getElementById("nBtn").disabled=true;
-  if(val==="Yes"){ playTone("happy"); setMood("dancing","YAY! ❤️🕺"); spawnPetals(); launchFireworks(); }
+  if(isPositive){ playTone("happy"); setMood("dancing","YAY! ❤️🕺"); spawnPetals(); launchFireworks(); }
   else { playTone("sad"); setMood("crying","😢💔"); }
-  answers.push({questionText:q.text,answer:val,noDodges:dodges}); qi++;
-  if(qi<uData.questions.length) return setTimeout(showQ,val==="Yes"?1700:1100);
+  answers.push({questionText:q.text,answer:chosen,isPositive,noDodges:dodges}); qi++;
+  if(qi<uData.questions.length) return setTimeout(showQ,isPositive?1700:1100);
   await fetch(`/api/proposals/${rId}/answers`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answerToken:uData.answerToken,answers})});
   setTimeout(()=>{
     stopBgMusic(); setPill("Locked","warn");
     document.getElementById("rQs").classList.add("hidden"); document.getElementById("rDone").classList.remove("hidden");
-    document.getElementById("doneT").textContent=val==="Yes"?"You made his day! 🎉❤️":"Thank you for being honest 💔";
+    document.getElementById("doneT").textContent=isPositive?"You made his day! 🎉❤️":"Thank you for being honest 💔";
     if(uData.memoryPhoto){ document.getElementById("doneMemImg").src=uData.memoryPhoto; document.getElementById("doneMem").classList.remove("hidden"); }
     const dn=document.getElementById("doneN"); if(uData.finalNote)dn.textContent=uData.finalNote; else dn.classList.add("hidden");
-  },val==="Yes"?2000:1100);
+  },isPositive?2000:1100);
 }
 
 if(rId)initRec(); else if(mId&&mTok){sSes={id:mId,token:mTok};openDash();} else {initQs(); try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s?.id&&s?.token){sSes=s;openDash();}}catch{}}
