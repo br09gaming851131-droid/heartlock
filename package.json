@@ -1,10 +1,11 @@
 {
   "name": "crush-proposal-app",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "main": "index.js",
   "scripts": { "start": "node index.js" },
   "dependencies": {
     "express": "^4.21.0",
+    "msedge-tts": "^2.0.0",
     "pg": "^8.13.0"
   }
 }

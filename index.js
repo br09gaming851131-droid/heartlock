@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const express = require("express");
 const { Pool } = require("pg");
+const { MsEdgeTTS, OUTPUT_FORMAT } = require("msedge-tts");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -20,7 +21,9 @@ const pool = dbUrl
 app.set("trust proxy", 1);
 app.use(express.json({ limit: "6mb" }));
 app.use((req, res, next) => {
-  if (req.path.startsWith("/api/")) res.setHeader("Cache-Control", "no-store");
+  if (req.path.startsWith("/api/") && req.path !== "/api/tts") {
+    res.setHeader("Cache-Control", "no-store");
+  }
   next();
 });
 app.use(express.static(path.join(__dirname, "public")));
@@ -108,6 +111,57 @@ function cleanQuestions(raw) {
 }
 
 const ALLOWED_THEMES = new Set(["sunset", "proposal", "night"]);
+const ALLOWED_VOICES = new Set(["auto", "andrew", "madhur", "prabhat"]);
+
+/* NATURAL HUMAN-LIKE MALE NEURAL VOICE ENDPOINT */
+const ttsCache = new Map();
+function escapeXml(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+function pickMaleVoice(text, style) {
+  if (style === "andrew") return "en-US-AndrewMultilingualNeural";
+  if (style === "madhur") return "hi-IN-MadhurNeural";
+  if (style === "prabhat") return "en-IN-PrabhatNeural";
+  const hasHindiOrHinglish = /[\u0900-\u097F]/.test(text) || /\b(kya|tum|tumhe|meri|mera|mere|main|hoon|haan|nahi|pyar|dil|saath|yaad|jaan|chahiye|chalo|chalogi|baat|baatein|zindagi|muskaan|sach|karo|batao|ek|baar|aur|soch|lo|mujhe)\b/i.test(text);
+  return hasHindiOrHinglish ? "hi-IN-MadhurNeural" : "en-IN-PrabhatNeural";
+}
+
+app.get("/api/tts", wrap(async (req, res) => {
+  const text = String(req.query?.text || "").replace(/[\u0000-\u001F]/g, " ").trim().slice(0, 260);
+  const style = ALLOWED_VOICES.has(req.query?.voice) ? req.query.voice : "auto";
+  if (!text) return res.status(400).end();
+
+  const voiceName = pickMaleVoice(text, style);
+  const cacheKey = `${voiceName}:${text}`;
+  const cached = ttsCache.get(cacheKey);
+  if (cached) {
+    res.setHeader("Content-Type", "audio/mpeg");
+    res.setHeader("Cache-Control", "public, max-age=86400");
+    return res.send(cached);
+  }
+
+  const tts = new MsEdgeTTS({ connectionTimeoutMs: 8000, synthesisTimeoutMs: 15000 });
+  const fmt = OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3 || "audio-24khz-48kbitrate-mono-mp3";
+  await tts.setMetadata(voiceName, fmt);
+  const { audioStream } = await tts.toStream(escapeXml(text));
+  const chunks = [];
+  await new Promise((resolve, reject) => {
+    let settled = false;
+    const done = () => { if (!settled) { settled = true; resolve(); } };
+    audioStream.on("data", (c) => chunks.push(c));
+    audioStream.on("end", done);
+    audioStream.on("close", done);
+    audioStream.on("error", (err) => { if (!settled) { settled = true; reject(err); } });
+  });
+
+  const buf = Buffer.concat(chunks);
+  if (ttsCache.size >= 120) ttsCache.delete(ttsCache.keys().next().value);
+  ttsCache.set(cacheKey, buf);
+
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Cache-Control", "public, max-age=86400");
+  res.send(buf);
+}));
 
 app.get("/health", (req, res) => res.json({ ok: true }));
 
@@ -116,6 +170,7 @@ app.post("/api/proposals", wrap(async (req, res) => {
   const crushName = String(req.body?.crushName || "").trim().slice(0, 50);
   const finalNote = String(req.body?.finalNote || "").trim().slice(0, 1000);
   const theme = ALLOWED_THEMES.has(req.body?.theme) ? req.body.theme : "sunset";
+  const voiceStyle = ALLOWED_VOICES.has(req.body?.voiceStyle) ? req.body.voiceStyle : "auto";
   const boyPhoto = cleanImg(req.body?.boyPhoto);
   const girlPhoto = cleanImg(req.body?.girlPhoto);
   const bgPhoto = cleanImg(req.body?.bgPhoto, 380000);
@@ -129,7 +184,7 @@ app.post("/api/proposals", wrap(async (req, res) => {
   const salt = crypto.randomBytes(16).toString("hex");
 
   await insertProposal(id, {
-    id, senderToken, senderName, crushName, theme,
+    id, senderToken, senderName, crushName, theme, voiceStyle,
     boyPhoto, girlPhoto, bgPhoto, memoryPhoto,
     questions, finalNote,
     otpHash: hashOtp(otp, salt), otpSalt: salt, otpPlain: otp,
@@ -231,7 +286,7 @@ app.post("/api/proposals/:id/unlock", wrap(async (req, res) => {
       body: {
         unlocked: true, answerToken,
         senderName: row.senderName, crushName: row.crushName,
-        theme: row.theme || "sunset",
+        theme: row.theme || "sunset", voiceStyle: row.voiceStyle || "auto",
         boyPhoto: row.boyPhoto || "", girlPhoto: row.girlPhoto || "",
         bgPhoto: row.bgPhoto || "", memoryPhoto: row.memoryPhoto || "",
         questions: row.questions, finalNote: row.finalNote

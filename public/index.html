@@ -29,6 +29,8 @@
     input[type="text"],textarea,select { width:100%; padding:10px 12px; border-radius:11px; border:1px solid #57376e; background:#140b1a; color:var(--text); font-size:.92rem; font-family:inherit; outline:none; }
     textarea { min-height:68px; resize:vertical; }
     .row2 { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .v-row { display:flex; gap:8px; align-items:center; }
+    .v-row button { width:auto; margin:0; padding:10px 12px; white-space:nowrap; font-size:.82rem; }
     button { width:100%; padding:11px 13px; border-radius:11px; border:none; background:var(--pink); color:#fff; font-size:.93rem; font-weight:700; cursor:pointer; margin-top:10px; }
     button:disabled { opacity:.5; }
     button.sec { background:#332042; border:1px solid #533669; }
@@ -138,7 +140,7 @@
   <div id="senderView">
     <div id="sForm">
       <h2>Create Proposal Card</h2>
-      <p class="sub">Write your questions AND customize the answer buttons yourself (or clear Answer 2 to remove No)!</p>
+      <p class="sub">Real human-like male voice, custom answer buttons & photo mode!</p>
 
       <div class="row2">
         <div><label>Your Name</label><input id="sName" type="text" maxlength="50" placeholder="Sahil" /></div>
@@ -163,6 +165,17 @@
             <option value="cute">🥺 Cute & Funny</option>
           </select>
         </div>
+      </div>
+
+      <label>🎙️ Boy's Voice (Real Human-Like Male)</label>
+      <div class="v-row">
+        <select id="voiceSel">
+          <option value="auto">🇮🇳 Smart Indian Male (Hindi + English)</option>
+          <option value="andrew">❤️ Warm Romantic Male (Deep & Smooth)</option>
+          <option value="madhur">🗣️ Hindi / Hinglish Male (Madhur)</option>
+          <option value="prabhat">🇬🇧 Indian English Male (Prabhat)</option>
+        </select>
+        <button type="button" class="sec" onclick="testBoyVoice()">🔊 Test</button>
       </div>
 
       <div class="box">
@@ -346,10 +359,9 @@ if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catc
 const KEY="hl_sender_v1", P=new URLSearchParams(location.search);
 const rId=P.get("id"), mId=P.get("manage"), mTok=P.get("token");
 let sSes=null, dData=null, dTimer=null, uData=null, qi=0, dodges=0, answers=[];
-let soundOn=true, talkTimer=null, activeAudio=null, audioCtx=null, bgTimer=null, loadedVoices=[];
+let soundOn=true, talkTimer=null, activeAudio=null, audioCtx=null, bgTimer=null;
 let photos={boy:"",girl:"",bg:"",mem:""}, prevOpen=0, prevAnsLen=0;
 
-if("speechSynthesis" in window){ loadedVoices=speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged=()=>{ loadedVoices=speechSynthesis.getVoices(); }; }
 const setPill=(t,c="")=>{ const e=document.getElementById("pill"); e.textContent=t; e.className="pill"+(c?" "+c:""); };
 
 async function cp(txt,btn){
@@ -359,6 +371,14 @@ async function cp(txt,btn){
     else { const a=document.createElement("textarea"); a.value=txt; document.body.appendChild(a); a.select(); document.execCommand("copy"); a.remove(); }
     const o=btn.textContent; btn.textContent="Copied!"; setTimeout(()=>btn.textContent=o,1200);
   }catch{ alert(txt); }
+}
+
+function testBoyVoice(){
+  const v=document.getElementById("voiceSel").value;
+  const sample=v==="prabhat"?"Hey, I have something special to ask you. Do you love me?":v==="andrew"?"Hey, I brought something straight from my heart. Do you love me?":"Suno, mujhe tumse ek zaroori baat kehni hai. Do you love me?";
+  if(activeAudio){ try{activeAudio.pause();}catch{} }
+  activeAudio=new Audio(`/api/tts?text=${encodeURIComponent(sample)}&voice=${encodeURIComponent(v)}`);
+  activeAudio.play().catch(()=>alert("Could not play preview right now."));
 }
 
 function pickImg(inp, key, maxW){
@@ -386,19 +406,17 @@ const PRESETS={
   cute:{ qs:[["Sach batana, kya main thoda sa cute hoon?",false,"Bahut zyada 😍","Bilkul nahi"], ["Kya mere saath coffee pe chalogi?",false,"Chalo abhi ☕","Baad mein"], ["Do you love me?",true,"Yes ❤️","No"]], note:"Ab haan bol hi diya hai toh treat kab de rahi ho? 😄❤️" }
 };
 function applyPreset(){
-  const v=document.getElementById("presetSel").value;
-  if(!PRESETS[v])return;
+  const v=document.getElementById("presetSel").value; if(!PRESETS[v])return;
   document.getElementById("qList").innerHTML="";
   PRESETS[v].qs.forEach(([t,p,o1,o2])=>addQ(t,p,o1,o2));
   document.getElementById("fNote").value=PRESETS[v].note;
 }
 
 function ensureAudio(){ audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }
-function playPianoNote(freq, dur=0.7, vol=0.035, type="sine"){
+function playPianoNote(freq, dur=0.7, vol=0.03, type="sine"){
   if(!soundOn)return;
   try{
-    ensureAudio();
-    const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    ensureAudio(); const now=audioCtx.currentTime, o=audioCtx.createOscillator(), g=audioCtx.createGain();
     o.type=type; o.frequency.setValueAtTime(freq,now);
     g.gain.setValueAtTime(0.001,now); g.gain.exponentialRampToValueAtTime(vol,now+0.04); g.gain.exponentialRampToValueAtTime(0.0008,now+dur);
     o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now+dur+0.05);
@@ -406,11 +424,11 @@ function playPianoNote(freq, dur=0.7, vol=0.035, type="sine"){
 }
 const BG_NOTES=[440,523.25,659.25,523.25, 349.23,440,523.25,440, 392,493.88,587.33,493.88, 329.63,392,493.88,392];
 let bgIdx=0;
-function startBgMusic(){ clearInterval(bgTimer); bgTimer=setInterval(()=>{ if(soundOn){ playPianoNote(BG_NOTES[bgIdx%BG_NOTES.length],0.85,0.024,"sine"); bgIdx++; } },460); }
+function startBgMusic(){ clearInterval(bgTimer); bgTimer=setInterval(()=>{ if(soundOn){ playPianoNote(BG_NOTES[bgIdx%BG_NOTES.length],0.85,0.018,"sine"); bgIdx++; } },460); }
 function stopBgMusic(){ clearInterval(bgTimer); }
-function playTone(type){ if(!soundOn)return; const arr=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784]; arr.forEach((f,i)=>setTimeout(()=>playPianoNote(f,0.45,0.09,type==="sad"?"triangle":"sine"),i*110)); }
+function playTone(type){ if(!soundOn)return; const arr=type==="happy"?[523,659,784,1046]:type==="sad"?[392,349,311]:[523,659,784]; arr.forEach((f,i)=>setTimeout(()=>playPianoNote(f,0.45,0.08,type==="sad"?"triangle":"sine"),i*110)); }
 function toggleSound(){ soundOn=!soundOn; document.getElementById("soundToggle").textContent=soundOn?"🔊 Music ON":"🔇 Muted"; if(!soundOn) stopAllAudio(); }
-function stopAllAudio(){ if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} } if("speechSynthesis" in window) try{speechSynthesis.cancel();}catch{} clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); }
+function stopAllAudio(){ if(activeAudio){ try{activeAudio.pause();activeAudio=null;}catch{} } clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); }
 
 function spawnPetals(){
   const icons=["🌸","🌹","✨","💖"];
@@ -429,22 +447,19 @@ function setMood(mood,lbl){
   if(lbl){ document.getElementById("svgBubbleTxt").textContent=lbl; document.getElementById("pBubble").textContent=lbl; }
   if(mood) st.classList.add(mood);
 }
-function speakNatural(text,lbl="Asking... 💌"){
-  stopAllAudio(); setMood("talking",lbl); talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),3200);
-  if(!soundOn||!("speechSynthesis" in window))return;
-  try{
-    const u=new SpeechSynthesisUtterance(text), hi=/[\u0900-\u097F]/.test(text); u.lang=hi?"hi-IN":"en-IN"; u.rate=1; u.pitch=1;
-    const vs=loadedVoices.length?loadedVoices:speechSynthesis.getVoices(), lp=hi?"hi":"en";
-    const best=vs.find(v=>v.lang.toLowerCase().startsWith(lp)&&/google|natural|online|neural/i.test(v.name))||vs.find(v=>v.lang.toLowerCase().startsWith(lp));
-    if(best) u.voice=best;
-    u.onend=u.onerror=()=>{ clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); };
-    speechSynthesis.speak(u);
-  }catch{}
-}
+function preloadTts(txt, v){ try{ fetch(`/api/tts?text=${encodeURIComponent(txt)}&voice=${encodeURIComponent(v||"auto")}`).catch(()=>{}); }catch{} }
+
 function playVoiceOrTts(aud,txt,lbl){
   stopAllAudio();
-  if(soundOn&&aud){ setMood("talking",lbl); try{ activeAudio=new Audio(aud); activeAudio.onended=()=>document.getElementById("stageBox").classList.remove("talking"); activeAudio.onerror=()=>speakNatural(txt,lbl); activeAudio.play().catch(()=>speakNatural(txt,lbl)); return; }catch{} }
-  speakNatural(txt,lbl);
+  if(!soundOn){ setMood("talking",lbl); talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),2000); return; }
+  const src=aud||`/api/tts?text=${encodeURIComponent(txt)}&voice=${encodeURIComponent(uData?.voiceStyle||"auto")}`;
+  setMood("talking",lbl);
+  talkTimer=setTimeout(()=>document.getElementById("stageBox").classList.remove("talking"),6000);
+  try{
+    activeAudio=new Audio(src);
+    activeAudio.onended=activeAudio.onerror=()=>{ clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); };
+    activeAudio.play().catch(()=>{ clearTimeout(talkTimer); document.getElementById("stageBox").classList.remove("talking"); });
+  }catch{ document.getElementById("stageBox").classList.remove("talking"); }
 }
 
 function addQ(txt="",play=false,o1="Yes",o2="No"){
@@ -475,7 +490,7 @@ function initQs(){ document.getElementById("qList").innerHTML=""; addQ("Do you r
 
 async function createCard(){
   const senderName=document.getElementById("sName").value.trim(), crushName=document.getElementById("cName").value.trim();
-  const finalNote=document.getElementById("fNote").value.trim(), theme=document.getElementById("themeSel").value;
+  const finalNote=document.getElementById("fNote").value.trim(), theme=document.getElementById("themeSel").value, voiceStyle=document.getElementById("voiceSel").value;
   const questions=[...document.querySelectorAll("#qList .q-item")].map(x=>({
     text:x.querySelector('.q-qt').value.trim(),
     opt1:x.querySelector('.q-o1').value.trim()||"Yes",
@@ -487,7 +502,7 @@ async function createCard(){
   if(!questions.length){ err.textContent="Add at least 1 question."; err.classList.remove("hidden"); return; }
   const b=document.getElementById("cBtn"); b.disabled=true; b.textContent="Creating...";
   try{
-    const res=await fetch("/api/proposals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senderName,crushName,theme,boyPhoto:photos.boy,girlPhoto:photos.girl,bgPhoto:photos.bg,memoryPhoto:photos.mem,questions,finalNote})});
+    const res=await fetch("/api/proposals",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({senderName,crushName,theme,voiceStyle,boyPhoto:photos.boy,girlPhoto:photos.girl,bgPhoto:photos.bg,memoryPhoto:photos.mem,questions,finalNote})});
     const d=await res.json();
     if(!res.ok){ err.textContent=d.error||"Error"; err.classList.remove("hidden"); return; }
     sSes={id:d.id,token:d.senderToken}; try{localStorage.setItem(KEY,JSON.stringify(sSes));}catch{} prevOpen=0; prevAnsLen=0; openDash();
@@ -559,6 +574,7 @@ async function unlock(){
   document.getElementById("soundToggle").classList.remove("hidden"); document.getElementById("rGate").classList.add("hidden");
   document.getElementById("rStage").classList.remove("hidden");
   setupStageVisuals(d);
+  if(d.questions[0] && !d.questions[0].voiceAudio) preloadTts(d.questions[0].text, d.voiceStyle);
   document.getElementById("stageBox").classList.add("play");
   const who=d.senderName||"He"; document.getElementById("stCap").textContent=`${who} is coming to give you a card...`;
   playTone("open"); startBgMusic();
@@ -569,6 +585,7 @@ function playCurrentVoice(){ const q=uData.questions[qi]; document.getElementByI
 
 function showQ(){
   const q=uData.questions[qi]; dodges=0;
+  if(uData.questions[qi+1] && !uData.questions[qi+1].voiceAudio) preloadTts(uData.questions[qi+1].text, uData.voiceStyle);
   document.getElementById("qCnt").textContent=`Question ${qi+1} of ${uData.questions.length}`;
   document.getElementById("qTxt").textContent=q.text;
   document.getElementById("rBan").classList.add("hidden");
@@ -583,7 +600,10 @@ async function ans(slot){
   const q=uData.questions[qi];
   const chosen=slot===1?(q.opt1||"Yes"):(q.opt2||"No");
   if(slot===2 && q.playfulNo && dodges<2){
-    dodges++; playTone("sad"); setMood("crying",dodges===1?"Please? 😭":"Ek baar aur? 😭");
+    dodges++; playTone("sad");
+    const repTxt=(dodges===1?"Sach mein? Ek baar phir se soch lo. ":"Please ek baar aur soch lo. ")+q.text;
+    playVoiceOrTts("", repTxt, dodges===1?"Please? 😭":"Soch lo 😭");
+    setTimeout(()=>setMood("crying",dodges===1?"Please? 😭":"Ek baar aur? 😭"), 120);
     document.getElementById("nBtn").style.transform=dodges===1?"translate(44px,-16px)":"translate(-48px,14px)";
     const b=document.getElementById("rBan"); b.textContent=dodges===1?"He's crying! Repeat Question... 🥺":"Ek baar aur soch lo! Repeat Question..."; b.classList.remove("hidden"); return;
   }
